@@ -505,3 +505,22 @@ html.login-route, html.login-route body { height: 100%; overflow: hidden; oversc
   .login-screen h2 { margin-bottom: 1rem !important; }
   .login-screen button, .login-screen input { min-height: 2.5rem; }
 }
+
+/* Dashboard header */
+.dash-header{display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.625rem 0.875rem;background:transparent;min-width:0}
+.dash-hl{display:flex;align-items:center;gap:0.5rem;min-width:0;flex:1}
+.dash-avatar{width:2.25rem;height:2.25rem;border-radius:9999px;background:#fff;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0;cursor:pointer}
+.dash-greet{font-size:1rem;font-weight:700;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:#111827}
+.dash-hr{display:flex;align-items:center;gap:0.25rem;flex-shrink:0}
+.dash-ic{position:relative;width:2.5rem;height:2.5rem;display:flex;align-items:center;justify-content:center;background:none;border:none;color:#374151;border-radius:9999px;cursor:pointer;padding:0}
+.dash-ic:active{background:rgba(0,0,0,0.06)}
+.dash-tag{position:absolute;top:0;right:-2px;background:#ec4899;color:#fff;font-size:8px;font-weight:700;padding:1px 4px;border-radius:9999px;line-height:1.2}
+.dash-badge{position:absolute;top:2px;right:2px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;padding:0 4px;border-radius:9999px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #f5f6f8;line-height:1}
+.dash-badge[hidden]{display:none}
+.notif-pop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4.25rem);left:0.75rem;right:0.75rem;z-index:50;background:#111827;color:#fff;border-radius:14px;padding:0.75rem 0.875rem;display:flex;gap:0.75rem;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,0.25);transform:translateY(-140%);transition:transform .28s ease;cursor:pointer}
+.notif-pop.show{transform:translateY(0)}
+.notif-pop[hidden]{display:none}
+.np-ic{width:2rem;height:2rem;border-radius:9999px;background:#00B875;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.np-txt{display:flex;flex-direction:column;min-width:0}
+.np-txt b{font-size:0.875rem}
+.np-txt span{font-size:0.8125rem;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

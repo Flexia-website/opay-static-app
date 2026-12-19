@@ -101,29 +101,30 @@ function renderDashboard(container) {
   function fullHtml() {
     return `
     <div class="pb-nav-safe" style="height:100vh;background:#f5f6f8;width:100%;overflow:hidden;display:flex;flex-direction:column;">
-      <header class="app-header flex items-center justify-between" style="padding:0.5rem 0.5rem;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:none;box-shadow:none;flex-shrink:0;">
-        <div class="flex items-center" style="gap:0.5rem;">
-          <button id="profile-btn" style="width:${2.25 * (profilePhotoSize || 1)}rem;height:${2.25 * (profilePhotoSize || 1)}rem;border-radius:9999px;background:transparent;display:flex;align-items:center;justify-content:center;border:none;flex-shrink:0;">
+      <header class="app-header dash-header">
+        <div class="dash-hl">
+          <button id="profile-btn" class="dash-avatar" aria-label="Profile">
             ${
               profilePhoto
-                ? `<img src="${profilePhoto}" alt="Profile" style="width:100%;height:100%;object-fit:contain;" />`
-                : `<span style="color:#111827;">${Icon("user", { size: Math.round(18 * (profilePhotoSize || 1)) })}</span>`
+                ? `<img src="${profilePhoto}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;" />`
+                : `<span style="color:#111827;display:flex;">${Icon("user", { size: Math.round(18 * (profilePhotoSize || 1)) })}</span>`
             }
           </button>
-          <h1 style="font-size:1rem;font-weight:700;margin:0;">Hi, CLINTON</h1>
+          <h1 class="dash-greet">Hi, CLINTON</h1>
         </div>
-        <div class="flex items-center" style="gap:1rem;">
-          <button id="help-btn" style="position:relative;background:none;border:none;color:#374151;">
-            ${iconOrImage("headphones", "help", 20)}
-            <span style="position:absolute;top:-6px;right:-10px;background:#ec4899;color:white;font-size:7px;font-weight:700;padding:1px 4px;border-radius:9999px;">HELP</span>
+        <div class="dash-hr">
+          <button id="help-btn" class="dash-ic" aria-label="Help">
+            ${iconOrImage("headphones", "help", 22)}
+            <span class="dash-tag">HELP</span>
           </button>
-          <button id="qr-btn" style="background:none;border:none;color:#374151;">${iconOrImage("qr-code", "qrcode", 20)}</button>
-          <button id="notif-btn" style="position:relative;background:none;border:none;color:#374151;">
-            ${iconOrImage("bell", "notifications", 20)}
-            <span style="position:absolute;top:-6px;right:-8px;background:#ef4444;color:white;font-size:8px;font-weight:700;border-radius:9999px;min-width:14px;height:14px;padding:0 2px;display:flex;align-items:center;justify-content:center;font-size:7px;">99</span>
+          <button id="qr-btn" class="dash-ic" aria-label="QR code">${iconOrImage("qr-code", "qrcode", 22)}</button>
+          <button id="notif-btn" class="dash-ic" aria-label="Notifications">
+            ${iconOrImage("bell", "notifications", 22)}
+            <span id="notif-count" class="dash-badge" hidden></span>
           </button>
         </div>
       </header>
+      <div id="notif-pop" class="notif-pop" role="status" hidden></div>
 
       <div style="flex:1;overflow-y:auto;padding-bottom:3rem;">
         <div id="balance-card-wrap" style="margin:0.4rem 0.5rem 0;padding:0;">${renderBalanceCard()}</div>
@@ -188,6 +189,7 @@ function renderDashboard(container) {
     container.querySelector("#help-btn").addEventListener("click", () => navigate("/help"));
     container.querySelector("#qr-btn").addEventListener("click", () => navigate("/qr-code"));
     container.querySelector("#notif-btn").addEventListener("click", () => navigate("/notifications"));
+    startNotificationSimulation(container);
     container.querySelector("#tx-history-link").addEventListener("click", () => navigate("/transaction-history"));
     const txViewAll = container.querySelector("#tx-view-all");
     if (txViewAll) txViewAll.addEventListener("click", () => navigate("/transaction-history"));
@@ -406,3 +408,47 @@ function showBankReceiptModal(bank, amount) {
 window.renderDashboard = renderDashboard;
 window.showAddMoneyModal = showAddMoneyModal;
 window.showBankReceiptModal = showBankReceiptModal;
+
+/* ---------- simulated notifications (header bell + pop-up) ---------- */
+const SIM_NOTES = [
+  { title: "Transfer received", body: "You received ₦5,000 from Ayo Balogun" },
+  { title: "Bill reminder", body: "Your DSTV subscription is due in 3 days" },
+  { title: "Reward unlocked", body: "You earned 120 points on your last transfer" }
+];
+function startNotificationSimulation(container) {
+  const countEl = container.querySelector("#notif-count");
+  const pop = container.querySelector("#notif-pop");
+  let unread = Number(sessionStorage.getItem("opay-sim-unread")) || 2;
+  let next = 0, popTimer = null;
+  const paint = () => {
+    countEl.hidden = unread <= 0;
+    countEl.textContent = unread > 9 ? "9+" : String(unread);
+    sessionStorage.setItem("opay-sim-unread", String(unread));
+  };
+  paint();
+  const show = (n) => {
+    pop.innerHTML = `<div class="np-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+      <div class="np-txt"><b></b><span></span></div>`;
+    pop.querySelector("b").textContent = n.title;
+    pop.querySelector("span").textContent = n.body;
+    pop.hidden = false;
+    requestAnimationFrame(() => pop.classList.add("show"));
+    clearTimeout(popTimer);
+    popTimer = setTimeout(hide, 4500);
+  };
+  const hide = () => {
+    pop.classList.remove("show");
+    setTimeout(() => { pop.hidden = true; }, 250);
+  };
+  pop.addEventListener("click", () => { hide(); navigate("/notifications"); });
+  // A new simulated notification arrives every 12 seconds while the dashboard is open.
+  const timer = setInterval(() => {
+    const n = SIM_NOTES[next++ % SIM_NOTES.length];
+    unread++; paint(); show(n);
+  }, 12000);
+  setTimeout(() => { if (container.isConnected) { const n = SIM_NOTES[next++ % SIM_NOTES.length]; unread++; paint(); show(n); } }, 2500);
+  // Stop the timer when the user leaves the dashboard.
+  const stop = () => { if (!container.isConnected) { clearInterval(timer); window.removeEventListener("hashchange", stop); } };
+  window.addEventListener("hashchange", stop);
+  container.querySelector("#notif-btn").addEventListener("click", () => { unread = 0; paint(); });
+}

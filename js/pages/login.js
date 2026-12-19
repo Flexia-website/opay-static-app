@@ -6,6 +6,8 @@ function renderLoginPage(container) {
   let showPassword = false;
 
   function logoHtml() {
+    const custom = (Stores.customization.get().buttonImages || {})["app-logo"];
+    if (custom) return `<div style="height:2.5rem;display:flex;align-items:center;justify-content:center;"><img src="${custom}" alt="Logo" style="height:2.25rem;width:2.25rem;object-fit:cover;border-radius:9999px;" /></div>`;
     return `<div style="height:2.5rem;display:flex;align-items:center;justify-content:center;gap:5px;"><img src="./icons/icon-192.png" alt="Logo" style="height:2rem;width:auto;object-fit:contain;" /><span style="font-size:1.375rem;font-weight:800;color:var(--opay-primary);">Pay</span></div>`;
   }
 

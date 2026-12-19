@@ -111,7 +111,7 @@ function opayWordmark({ imgSize = 24, textSize = "1.375rem" } = {}) {
 
 function showTransactionReceipt({ amount, success = true, date, details = [], onClose, title = "Transaction Receipt", footerText, variant = "badge", recipientName, recipientIcon, bank, recipientBank }) {
   const primaryColor = Stores.customization.get().primaryColor;
-  const formattedAmount = amount.replace(/^[-+]/, "").replace(/^₦/, "").trim();
+  const formattedAmount = formatMoney(amount.replace(/^[-+]/, "").replace(/^₦/, "").trim());
 
   const overlay = document.createElement("div");
   overlay.className = "overlay";
@@ -367,7 +367,7 @@ function showTransactionReceipt({ amount, success = true, date, details = [], on
 
 function showShareReceipt({ amount, success, date, details = [], title = "Transaction Receipt" }) {
   const primaryColor = Stores.customization.get().primaryColor;
-  const formattedShareAmount = formatNumberWithCommas(String(amount).replace(/^[-+]/, "").replace(/^₦/, "").trim());
+  const formattedShareAmount = formatMoney(String(amount).replace(/^[-+]/, "").replace(/^₦/, "").trim());
   const overlay = document.createElement("div");
   overlay.className = "overlay";
   overlay.style.position = "fixed";

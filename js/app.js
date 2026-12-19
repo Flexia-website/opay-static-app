@@ -1,6 +1,16 @@
 // Login screen is fixed to the viewport and never scrolls; other screens scroll normally.
 const syncLoginRoute = () => document.documentElement.classList.toggle("login-route", (location.hash.slice(1) || "/") === "/");
 window.addEventListener("hashchange", syncLoginRoute); syncLoginRoute();
+// Amount fields accept decimals: digits plus one dot, up to 2 decimal places.
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (!t || t.id !== "amount-input") return;
+  let v = t.value.replace(/[^0-9.]/g, "");
+  const dot = v.indexOf(".");
+  if (dot !== -1) v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, "").slice(0, 2);
+  if (v !== t.value) { const pos = t.selectionStart; t.value = v; t.setSelectionRange(pos, pos); }
+}, true); // capture: clean the value before the page reads it
+
 // ---- Route registration ----
 Router.register("/", renderLoginPage);
 Router.register("/dashboard", renderDashboard);
