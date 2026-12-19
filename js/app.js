@@ -1,3 +1,6 @@
+// Login screen is fixed to the viewport and never scrolls; other screens scroll normally.
+const syncLoginRoute = () => document.documentElement.classList.toggle("login-route", (location.hash.slice(1) || "/") === "/");
+window.addEventListener("hashchange", syncLoginRoute); syncLoginRoute();
 // ---- Route registration ----
 Router.register("/", renderLoginPage);
 Router.register("/dashboard", renderDashboard);

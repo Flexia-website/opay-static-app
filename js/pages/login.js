@@ -20,7 +20,7 @@ function renderLoginPage(container) {
 
   function renderPinLogin() {
     container.innerHTML = `
-    <div style="min-height:100vh;background:white;display:flex;flex-direction:column;align-items:center;padding:2rem 3.25rem;">
+    <div class="login-screen" style="display:flex;flex-direction:column;align-items:center;padding:2rem 3.25rem;">
       <div style="position:sticky;top:0;background:white;z-index:10;padding:1rem 0;margin-bottom:3rem;">${logoHtml()}</div>
       <div id="dialpad-mount"></div>
     </div>`;
@@ -43,7 +43,7 @@ function renderLoginPage(container) {
 
   function renderPasswordLogin() {
     container.innerHTML = `
-    <div style="min-height:100vh;background:white;display:flex;flex-direction:column;align-items:center;padding:1.5rem 2rem 1rem;font-size:1rem;">
+    <div class="login-screen" style="display:flex;flex-direction:column;align-items:center;padding:1.5rem 2rem 1rem;font-size:1rem;">
       <div style="position:sticky;top:0;background:white;z-index:10;padding:0.75rem 0;margin-bottom:2rem;width:100%;text-align:center;">${logoHtml()}</div>
       <div style="display:flex;flex-direction:column;align-items:center;width:100%;">
         ${avatarHtml("3.25rem")}
@@ -126,7 +126,7 @@ function renderLoginPage(container) {
 
   function renderFingerprint() {
     container.innerHTML = `
-    <div style="min-height:100vh;background:white;display:flex;flex-direction:column;align-items:center;padding:2.5rem 3.25rem calc(2rem + env(safe-area-inset-bottom, 0px));">
+    <div class="login-screen" style="display:flex;flex-direction:column;align-items:center;padding:2.5rem 3.25rem calc(2rem + env(safe-area-inset-bottom, 0px));">
       <div style="margin-bottom:2.75rem;">${logoHtml()}</div>
 
       ${avatarHtml("3.5rem")}
