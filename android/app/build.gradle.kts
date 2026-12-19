@@ -1,4 +1,8 @@
 plugins { id("com.android.application") }
+
+val appVersion = (System.getenv("APP_VERSION") ?: "1.0.0")
+val appCode = (System.getenv("APP_VERSION_CODE") ?: "1").toInt()
+
 android {
     namespace = "com.flexia.opay"
     compileSdk = 34
@@ -6,10 +10,26 @@ android {
         applicationId = "com.flexia.opay"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appCode
+        versionName = appVersion
     }
-    buildTypes { release { isMinifyEnabled = false } }
+    signingConfigs {
+        create("release") {
+            val ks = System.getenv("KEYSTORE_PATH")
+            if (ks != null) {
+                storeFile = file(ks)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            if (System.getenv("KEYSTORE_PATH") != null) signingConfig = signingConfigs.getByName("release")
+        }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 }
 dependencies {

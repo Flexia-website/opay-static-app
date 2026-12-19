@@ -69,6 +69,7 @@ class MainActivity : AppCompatActivity() {
         web.webChromeClient = WebChromeClient()
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl(appUrl)
+        Updater.check(this) // look for a newer APK once the app starts
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
