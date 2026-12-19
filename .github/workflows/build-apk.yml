@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   apk:
@@ -47,7 +48,17 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle :app:assembleRelease --no-daemon
+        run: |
+          set -o pipefail
+          gradle :app:assembleRelease --no-daemon 2>&1 | tee ../build.log
+
+      - name: Report build errors to an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo '```'; grep -E "^e: |error:|What went wrong|FAILED|Unresolved|Execution failed" -A4 build.log | head -60; echo '```'; } > issue.md
+          gh issue create --title "Build failed: ${GITHUB_REF_NAME}" --body-file issue.md || true
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/release/app-release.apk "opay-${{ steps.ver.outputs.name }}.apk"

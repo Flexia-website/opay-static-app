@@ -1,4 +1,7 @@
-plugins { id("com.android.application") }
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
 
 val appVersion = (System.getenv("APP_VERSION") ?: "1.0.0")
 val appCode = (System.getenv("APP_VERSION_CODE") ?: "1").toInt()
@@ -31,6 +34,7 @@ android {
         }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
