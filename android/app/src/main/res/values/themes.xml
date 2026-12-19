@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.OPay" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+<resources>
+    <!-- Launch splash: solid green with the OPay logo and coat of arms (same as the web splash). -->
+    <style name="Theme.OPay.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#00B875</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+        <item name="windowSplashScreenAnimationDuration">0</item>
+        <item name="postSplashScreenTheme">@style/Theme.OPay</item>
+    </style>
+
+    <!-- Main app theme. AppCompat is required because MainActivity extends AppCompatActivity. -->
+    <style name="Theme.OPay" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">#00B875</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 </resources>
