@@ -3,6 +3,7 @@ package com.flexia.opay
 import android.annotation.SuppressLint
 import android.graphics.Color
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -57,9 +58,24 @@ class MainActivity : AppCompatActivity() {
             }
         }
         web.webChromeClient = WebChromeClient()
+        // Lets the page tint the status bar to match its own background colour.
+        web.addJavascriptInterface(StatusBarBridge(), "OPayNative")
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl(appUrl)
         Updater.check(this) // look for a newer APK once the app starts
+    }
+
+    inner class StatusBarBridge {
+        @JavascriptInterface
+        fun setStatusBar(hex: String) {
+            runOnUiThread {
+                try {
+                    window.statusBarColor = Color.parseColor(hex)
+                } catch (_: IllegalArgumentException) {
+                    // ignore a bad colour value
+                }
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

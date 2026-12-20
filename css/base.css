@@ -524,3 +524,20 @@ html.login-route, html.login-route body { height: 100%; overflow: hidden; oversc
 .np-txt{display:flex;flex-direction:column;min-width:0}
 .np-txt b{font-size:0.875rem}
 .np-txt span{font-size:0.8125rem;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Dashboard, arranged like the OPay app */
+.dash-header{padding:0.85rem 1rem 0.6rem}
+.dash-avatar{position:relative;width:2.6rem;height:2.6rem;background:#0b0b0b;border:none;overflow:visible}
+.dash-avatar > img{border-radius:9999px}
+.dash-medal{position:absolute;right:-5px;bottom:-5px;width:1.05rem;height:1.05rem;border-radius:9999px;background:#d9966b;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1.5px solid #f5f6f8}
+.dash-greet{font-size:1.15rem;font-weight:700}
+.dash-hr{gap:0.35rem}
+.dash-ic{width:2.75rem;height:2.75rem}
+.dash-tag{top:-2px;right:-6px;background:#ffe1ec;color:#ec2f79;font-size:9px;padding:1px 5px}
+.dash-badge{top:-3px;right:-6px;min-width:1.5rem;height:1.05rem;font-size:10px;background:#fde3e3;color:#e11d48;box-shadow:none}
+.d-card{background:#fff;border-radius:1rem}
+.d-item{display:flex;flex-direction:column;align-items:center;gap:0.5rem;padding:0.15rem;background:none;border:none}
+.d-circle{width:2.9rem;height:2.9rem;border-radius:9999px;background:#e6f7f0;display:flex;align-items:center;justify-content:center}
+.d-label{font-size:0.875rem;font-weight:500;color:#4b5563}
+.d-badge{position:absolute;top:-6px;right:-12px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9999px;white-space:nowrap}
+.d-refer{border-radius:1rem;padding:1rem;background:linear-gradient(135deg,#e6f6ee,#f0faf5 55%,#e2f4ec)}

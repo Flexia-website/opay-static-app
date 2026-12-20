@@ -12,7 +12,7 @@ function renderDashboard(container) {
   const { balance } = Stores.balance.get();
   const { primaryColor, buttonImages, profilePhoto, profilePhotoSize } = Stores.customization.get();
   const { transactions } = Stores.transaction.get();
-  let showBalance = true;
+  let showBalance = localStorage.getItem("opay-show-balance") === "1"; // hidden by default, like the OPay app
 
   const quickActions = [
     { icon: "send", label: "To OPay", path: "/to-opay", key: "toopay" },
@@ -31,33 +31,58 @@ function renderDashboard(container) {
     { icon: "more-horizontal", label: "More", path: "/more", key: "more" },
   ];
 
+  // Filled default icons (used when no custom image is set), drawn like the OPay app.
+  const MINT = "#e6f7f0";
+  const FILLED = {
+    toopay: `<path d="M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4l-3 3.2L9 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><circle cx="12" cy="8.3" r="2.2" fill="${MINT}"/><path d="M7.8 13.2c.5-2 2.2-3 4.2-3s3.7 1 4.2 3z" fill="${MINT}"/>`,
+    tobank: `<path d="M12 2 2 7v2h20V7z"/><path d="M4 10.5h3v7H4zM10.5 10.5h3v7h-3zM17 10.5h3v7h-3zM2 19.5h20V22H2z"/>`,
+    withdraw: `<rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M9 15l6-6M10 9h5v5" stroke="${MINT}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    airtime: `<rect x="5.5" y="2" width="13" height="20" rx="2.6"/><rect x="9" y="12.5" width="1.7" height="3.5" rx=".6" fill="${MINT}"/><rect x="11.2" y="10" width="1.7" height="6" rx=".6" fill="${MINT}"/><rect x="13.4" y="7.5" width="1.7" height="8.5" rx=".6" fill="${MINT}"/><rect x="10" y="18.6" width="4" height="1.2" rx=".6" fill="${MINT}"/>`,
+    data: `<rect x="5.5" y="2" width="13" height="20" rx="2.6"/><path d="M10 15.5V8.5M8.3 10.2 10 8.5l1.7 1.7M14 8.5v7M12.3 13.8l1.7 1.7 1.7-1.7" stroke="${MINT}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="18.6" width="4" height="1.2" rx=".6" fill="${MINT}"/>`,
+    betting: `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.4" fill="${MINT}"/><path d="M12 5.4V8.6M12 15.4v3.2M5.6 10l3 1M18.4 10l-3 1M8 18.6l1.8-2.6M16 18.6l-1.8-2.6" stroke="${MINT}" stroke-width="1.5" stroke-linecap="round"/>`,
+    tv: `<rect x="2.5" y="7.5" width="19" height="14" rx="3"/><path d="M8 3l4 3.8L16 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.2 11v6.4l5.4-3.2z" fill="${MINT}"/>`,
+    safebox: `<path d="M4 5h13a3 3 0 0 1 3 3H5a1 1 0 0 1 0-2z"/><rect x="2" y="7" width="20" height="14" rx="3"/><rect x="14" y="11.5" width="8" height="5" rx="2.5" fill="${MINT}"/><circle cx="17.2" cy="14" r="1.1"/>`,
+    loan: `<circle cx="12" cy="7" r="5.2"/><path d="M9.8 9.5V4.6l4.4 4.9V4.6M9.2 6.2h5.6M9.2 7.8h5.6" stroke="${MINT}" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 15.5l4.2-2 5 1.6h3.3l5.7-2.6 2 2-8.2 6.2H8.2L2 19z"/>`,
+    invitation: `<path d="M3 9.5v5a1.2 1.2 0 0 0 1.2 1.2H6l8.2 4.8V3.5L6 8.3H4.2A1.2 1.2 0 0 0 3 9.5z"/><path d="M17.3 8.6a4.6 4.6 0 0 1 0 6.8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9.2 10.2v2.8M11.4 9.2v4.6" stroke="${MINT}" stroke-width="1.4" stroke-linecap="round"/>`,
+    more: `<path d="M12 2.5 2 7.5l10 5 8-4v5.7h2V7.5z"/><path d="M6 11.8v3.7c0 1.5 2.7 3 6 3s6-1.5 6-3v-3.7l-6 3z"/>`
+  };
+  const HEADER_ICONS = {
+    help: `<path d="M4.5 14v-2.2a7.5 7.5 0 0 1 15 0V14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.8" y="13" width="3.8" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="17.4" y="13" width="3.8" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.3 19.2c0 1.7-2 2.6-4.6 2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
+    qrcode: `<path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M3.5 12h17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`
+  };
+
   function iconOrImage(iconName, key, size = 22, color) {
     const img = buttonImages[key];
     if (img) {
       return `<img src="${img}" alt="${key}" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:9999px;" />`;
+    }
+    const svg = FILLED[key] || HEADER_ICONS[key];
+    if (svg) {
+      const fill = HEADER_ICONS[key] ? "none" : "currentColor";
+      return `<span style="color:${color || primaryColor};display:flex;"><svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" aria-hidden="true">${svg}</svg></span>`;
     }
     return `<span style="color:${color || primaryColor};display:flex;">${Icon(iconName, { size, strokeWidth: 2 })}</span>`;
   }
 
   function renderBalanceCard() {
     const balanceDisplay = showBalance ? "₦" + formatBalance(balance) : "****";
-    const balanceFontSize = balanceDisplay.length > 14 ? "0.95rem" : balanceDisplay.length > 11 ? "1.1rem" : balanceDisplay.length > 9 ? "1.25rem" : "1.4rem";
+    const balanceFontSize = balanceDisplay.length > 14 ? "1.05rem" : balanceDisplay.length > 11 ? "1.25rem" : balanceDisplay.length > 9 ? "1.4rem" : "1.6rem";
     return `
-    <div style="background:${primaryColor};margin:0;padding:0.7rem 0.5rem;border-radius:0.875rem;color:white;box-shadow:0 6px 20px -6px ${primaryColor}80;">
-      <div class="flex justify-between items-center" style="margin-bottom:0.4rem;">
-        <div class="flex items-center" style="gap:4px;">
-          ${iconOrImage("shield-check", "balance-shield", 14, "white")}
-          <span style="font-size:0.75rem;font-weight:700;">Available Balance</span>
-          <button id="toggle-balance" style="display:flex;align-items:center;justify-content:center;border:none;background:none;color:rgba(255,255,255,0.85);padding:0;">
-            ${Icon(showBalance ? "eye" : "eye-off", { size: 13 })}
+    <div style="background:${primaryColor};padding:0.95rem 1rem;border-radius:1rem;color:white;">
+      <div class="flex justify-between items-center" style="margin-bottom:0.45rem;">
+        <div class="flex items-center" style="gap:4px;min-width:0;">
+          ${iconOrImage("shield-check", "balance-shield", 16, "white")}
+          <span style="font-size:0.82rem;font-weight:600;white-space:nowrap;">Available Balance</span>
+          <button id="toggle-balance" aria-label="Show or hide balance" style="display:flex;align-items:center;justify-content:center;border:none;background:none;color:rgba(255,255,255,0.9);padding:0 0 0 2px;">
+            ${Icon(showBalance ? "eye" : "eye-off", { size: 15 })}
           </button>
         </div>
-        <span id="tx-history-link" style="font-size:0.7rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:1px;margin-right:0.2rem;">Transaction History ${Icon("chevron-right", { size: 12 })}</span>
+        <span id="tx-history-link" style="font-size:0.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:2px;white-space:nowrap;">Transaction History ${Icon("chevron-right", { size: 15 })}</span>
       </div>
       <div class="flex justify-between items-center">
-        <h2 id="balance-amount" style="font-size:${balanceFontSize};font-weight:800;margin:0;letter-spacing:0.01em;display:flex;align-items:center;gap:4px;white-space:nowrap;">${balanceDisplay} ${Icon("chevron-right", { size: 16 })}</h2>
-        <button id="add-money-btn" style="background:white;color:${primaryColor};padding:0.4rem 0.9rem;border-radius:9999px;font-size:0.75rem;font-weight:700;border:none;display:flex;align-items:center;gap:3px;flex-shrink:0;">
-          ${iconOrImage("plus", "add-money", 13)} Add Money
+        <h2 id="balance-amount" style="font-size:${balanceFontSize};font-weight:800;margin:0;display:flex;align-items:center;gap:6px;white-space:nowrap;">${balanceDisplay} ${Icon("chevron-right", { size: 18 })}</h2>
+        <button id="add-money-btn" style="background:white;color:${primaryColor};padding:0.5rem 1rem;border-radius:9999px;font-size:0.875rem;font-weight:700;white-space:nowrap;border:none;display:flex;align-items:center;gap:4px;flex-shrink:0;">
+          ${iconOrImage("plus", "add-money", 15)} Add Money
         </button>
       </div>
     </div>`;
@@ -68,7 +93,7 @@ function renderDashboard(container) {
     const recent = transactions.slice(0, 2);
     if (recent.length === 0) return "";
     return `
-    <div style="background:white;margin:0;padding:0.6rem 0.8rem;border-radius:0.875rem;box-shadow:0 1px 2px rgb(0 0 0 / 0.04);">
+    <div style="background:white;margin:0;padding:0.8rem 1rem;border-radius:1rem;">
       <div class="flex justify-between items-center" style="margin-bottom:0.35rem;">
         <h3 style="font-size:0.8rem;font-weight:600;margin:0;">Recent</h3>
         <button id="tx-view-all" style="font-size:0.7rem;color:${primaryColor};background:none;border:none;font-weight:600;">View All</button>
@@ -107,77 +132,89 @@ function renderDashboard(container) {
             ${
               profilePhoto
                 ? `<img src="${profilePhoto}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;" />`
-                : `<span style="color:#111827;display:flex;">${Icon("user", { size: Math.round(18 * (profilePhotoSize || 1)) })}</span>`
+                : `<span style="color:#fff;display:flex;">${Icon("user", { size: Math.round(20 * (profilePhotoSize || 1)) })}</span>`
             }
+            <span class="dash-medal">1</span>
           </button>
           <h1 class="dash-greet">Hi, CLINTON</h1>
         </div>
         <div class="dash-hr">
           <button id="help-btn" class="dash-ic" aria-label="Help">
-            ${iconOrImage("headphones", "help", 22)}
+            ${iconOrImage("headphones", "help", 26, "#1f2937")}
             <span class="dash-tag">HELP</span>
           </button>
-          <button id="qr-btn" class="dash-ic" aria-label="QR code">${iconOrImage("qr-code", "qrcode", 22)}</button>
+          <button id="qr-btn" class="dash-ic" aria-label="Scan">${iconOrImage("qr-code", "qrcode", 26, "#1f2937")}</button>
           <button id="notif-btn" class="dash-ic" aria-label="Notifications">
-            ${iconOrImage("bell", "notifications", 22)}
-            <span id="notif-count" class="dash-badge" hidden></span>
+            ${iconOrImage("bell", "notifications", 26, "#1f2937")}
+            <span id="notif-count" class="dash-badge">99+</span>
           </button>
         </div>
       </header>
       <div id="notif-pop" class="notif-pop" role="status" hidden></div>
 
-      <div style="flex:1;overflow-y:auto;padding-bottom:3rem;">
-        <div id="balance-card-wrap" style="margin:0.4rem 0.5rem 0;padding:0;">${renderBalanceCard()}</div>
-        <div id="tx-card-wrap" style="margin:0.3rem 0.5rem 0;padding:0;">${renderTransactionsCard()}</div>
+      <div style="flex:1;overflow-y:auto;padding:0.25rem 1rem 3.5rem;display:flex;flex-direction:column;gap:0.75rem;">
+        <div id="balance-card-wrap">${renderBalanceCard()}</div>
 
-        <div style="background:white;margin:0.3rem 0.5rem 0;padding:0.75rem 0.5rem;border-radius:0.875rem;box-shadow:0 1px 2px rgb(0 0 0 / 0.04);">
+        <div class="d-card" style="padding:1.1rem 0.5rem;">
           <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:0.3rem;">
             ${quickActions
               .map(
                 (a) => `
-              <button data-nav="${a.path}" style="display:flex;flex-direction:column;align-items:center;gap:0.3rem;padding:0.25rem;background:none;border:none;">
-                <div style="width:2.5rem;height:2.5rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:${primaryColor}17;">
-                  ${iconOrImage(a.icon, a.key, 20)}
-                </div>
-                <span style="font-size:0.75rem;font-weight:600;color:#111827;">${a.label}</span>
+              <button data-nav="${a.path}" class="d-item">
+                <div class="d-circle">${iconOrImage(a.icon, a.key, 24)}</div>
+                <span class="d-label">${a.label}</span>
               </button>`
               )
               .join("")}
           </div>
         </div>
 
-        <div style="margin:0.3rem 0.5rem 0;background:white;padding:0.55rem 0.7rem;border-radius:0.875rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 2px rgb(0 0 0 / 0.04);">
-          <div class="flex items-center" style="gap:0.5rem;">
-            <div style="color:${primaryColor};display:flex;flex-shrink:0;">${iconOrImage("mail", "stay-informed", 24)}</div>
-            <div>
-              <h3 style="font-weight:700;font-size:0.7rem;margin:0;line-height:1.2;">Take Control, Stay Informed</h3>
-              <p style="font-size:0.625rem;color:#6b7280;margin:1px 0 0;line-height:1.2;">Add your email, get the latest from OPay</p>
-            </div>
+        <div class="d-card" style="display:flex;align-items:center;gap:0.75rem;padding:0.9rem 0.9rem;">
+          <div style="flex-shrink:0;display:flex;">
+            ${
+              buttonImages["stay-informed"]
+                ? `<img src="${buttonImages["stay-informed"]}" alt="" style="width:56px;height:42px;object-fit:contain;" />`
+                : `<svg width="52" height="42" viewBox="0 0 56 44" aria-hidden="true"><rect x="3" y="9" width="46" height="32" rx="5" fill="#5b86f5"/><path d="M4 12l22 17L48 12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="46" cy="9" r="7" fill="#f5a524"/><path d="M46 5v4.5M46 12.2v.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`
+            }
+          </div>
+          <div style="min-width:0;">
+            <h3 style="font-weight:700;font-size:1rem;margin:0;line-height:1.25;color:#111827;white-space:nowrap;">Take Control, Stay Informed</h3>
+            <p style="font-size:0.82rem;color:#6b7280;margin:3px 0 0;line-height:1.25;white-space:nowrap;">Add your email, get the latest from OPay</p>
           </div>
         </div>
 
-        <div style="background:white;margin:0.3rem 0.5rem 0;padding:0.75rem 0.5rem;border-radius:0.875rem;box-shadow:0 1px 2px rgb(0 0 0 / 0.04);">
-          <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:0.3rem;row-gap:0.7rem;">
+        <div class="d-card" style="padding:1.1rem 0.4rem;">
+          <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:0.3rem;row-gap:1rem;">
             ${services
               .map(
                 (s) => `
-              <button data-nav="${s.path}" style="display:flex;flex-direction:column;align-items:center;gap:0.3rem;position:relative;padding:0.15rem;background:none;border:none;">
+              <button data-nav="${s.path}" class="d-item">
                 <div style="position:relative;">
-                  <div style="width:2.75rem;height:2.75rem;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:${primaryColor}17;">
-                    ${iconOrImage(s.icon, s.key, 22)}
-                  </div>
-                  ${
-                    s.badge
-                      ? `<span style="position:absolute;top:-5px;right:-8px;background:#ef4444;color:white;font-size:7px;font-weight:700;padding:1px 4px;border-radius:9999px;white-space:nowrap;">${s.badge}</span>`
-                      : ""
-                  }
+                  <div class="d-circle">${iconOrImage(s.icon, s.key, 24)}</div>
+                  ${s.badge ? `<span class="d-badge">${s.badge}</span>` : ""}
                 </div>
-                <span style="font-size:0.7rem;font-weight:600;color:#111827;">${s.label}</span>
+                <span class="d-label">${s.label}</span>
               </button>`
               )
               .join("")}
           </div>
         </div>
+
+        <div class="d-refer">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:0.7rem;border-bottom:1.5px dashed rgba(0,184,117,0.35);">
+            <h3 style="margin:0;font-size:1.25rem;font-weight:700;color:#111827;">Refer &amp; Earn</h3>
+            <svg width="38" height="26" viewBox="0 0 38 26" aria-hidden="true"><rect x="2" y="6" width="30" height="16" rx="2" fill="#2fa84f" transform="rotate(-12 17 14)"/><rect x="5" y="8" width="30" height="16" rx="2" fill="#46c86a" transform="rotate(-4 20 16)"/><circle cx="20" cy="16" r="4" fill="#d9f5e0"/></svg>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.8rem;padding-top:0.8rem;">
+            <div style="flex:1;min-width:0;">
+              <h4 style="margin:0;font-size:1.25rem;font-weight:700;color:#111827;line-height:1.2;">Cash up for grabs!</h4>
+              <p style="margin:4px 0 0;font-size:0.95rem;color:#6b7280;line-height:1.3;">Invite friends and earn up to <span style="color:${primaryColor};font-weight:600;">₦5,600</span></p>
+            </div>
+            <button data-nav="/invitation" style="background:${primaryColor};color:#fff;border:none;border-radius:9999px;font-weight:700;font-size:1.1rem;padding:0.5rem 2.2rem;flex-shrink:0;">GO</button>
+          </div>
+        </div>
+
+        <div id="tx-card-wrap">${renderTransactionsCard()}</div>
       </div>
 
       ${BottomNav("home")}
@@ -196,6 +233,7 @@ function renderDashboard(container) {
 
     container.querySelector("#toggle-balance").addEventListener("click", () => {
       showBalance = !showBalance;
+      localStorage.setItem("opay-show-balance", showBalance ? "1" : "0");
       container.querySelector("#balance-card-wrap").innerHTML = renderBalanceCard();
       container.querySelector("#tx-card-wrap").innerHTML = renderTransactionsCard();
       rebindDynamic();
@@ -410,8 +448,5 @@ window.showAddMoneyModal = showAddMoneyModal;
 window.showBankReceiptModal = showBankReceiptModal;
 
 /* ---------- header bell ---------- */
-// There is no live notification feed yet, so the badge stays hidden until one exists.
-function startNotificationSimulation(container) {
-  const countEl = container.querySelector("#notif-count");
-  if (countEl) countEl.hidden = true;
-}
+// The bell badge is part of the layout; there is no live notification feed yet.
+function startNotificationSimulation() {}

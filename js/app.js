@@ -11,6 +11,15 @@ document.addEventListener("input", (e) => {
   if (v !== t.value) { const pos = t.selectionStart; t.value = v; t.setSelectionRange(pos, pos); }
 }, true); // capture: clean the value before the page reads it
 
+// Tint the Android status bar to match the page (grey on the dashboard, white elsewhere).
+function syncStatusBar() {
+  const path = location.hash.slice(1) || "/";
+  const color = path.startsWith("/dashboard") ? "#F5F6F8" : "#FFFFFF";
+  try { if (window.OPayNative) window.OPayNative.setStatusBar(color); } catch (e) {}
+}
+window.addEventListener("hashchange", syncStatusBar);
+window.addEventListener("load", syncStatusBar);
+
 // ---- Route registration ----
 Router.register("/", renderLoginPage);
 Router.register("/dashboard", renderDashboard);
