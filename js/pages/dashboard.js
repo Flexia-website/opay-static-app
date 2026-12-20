@@ -409,46 +409,9 @@ window.renderDashboard = renderDashboard;
 window.showAddMoneyModal = showAddMoneyModal;
 window.showBankReceiptModal = showBankReceiptModal;
 
-/* ---------- simulated notifications (header bell + pop-up) ---------- */
-const SIM_NOTES = [
-  { title: "Transfer received", body: "You received ₦5,000 from Ayo Balogun" },
-  { title: "Bill reminder", body: "Your DSTV subscription is due in 3 days" },
-  { title: "Reward unlocked", body: "You earned 120 points on your last transfer" }
-];
+/* ---------- header bell ---------- */
+// There is no live notification feed yet, so the badge stays hidden until one exists.
 function startNotificationSimulation(container) {
   const countEl = container.querySelector("#notif-count");
-  const pop = container.querySelector("#notif-pop");
-  let unread = Number(sessionStorage.getItem("opay-sim-unread")) || 2;
-  let next = 0, popTimer = null;
-  const paint = () => {
-    countEl.hidden = unread <= 0;
-    countEl.textContent = unread > 9 ? "9+" : String(unread);
-    sessionStorage.setItem("opay-sim-unread", String(unread));
-  };
-  paint();
-  const show = (n) => {
-    pop.innerHTML = `<div class="np-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
-      <div class="np-txt"><b></b><span></span></div>`;
-    pop.querySelector("b").textContent = n.title;
-    pop.querySelector("span").textContent = n.body;
-    pop.hidden = false;
-    requestAnimationFrame(() => pop.classList.add("show"));
-    clearTimeout(popTimer);
-    popTimer = setTimeout(hide, 4500);
-  };
-  const hide = () => {
-    pop.classList.remove("show");
-    setTimeout(() => { pop.hidden = true; }, 250);
-  };
-  pop.addEventListener("click", () => { hide(); navigate("/notifications"); });
-  // A new simulated notification arrives every 12 seconds while the dashboard is open.
-  const timer = setInterval(() => {
-    const n = SIM_NOTES[next++ % SIM_NOTES.length];
-    unread++; paint(); show(n);
-  }, 12000);
-  setTimeout(() => { if (container.isConnected) { const n = SIM_NOTES[next++ % SIM_NOTES.length]; unread++; paint(); show(n); } }, 2500);
-  // Stop the timer when the user leaves the dashboard.
-  const stop = () => { if (!container.isConnected) { clearInterval(timer); window.removeEventListener("hashchange", stop); } };
-  window.addEventListener("hashchange", stop);
-  container.querySelector("#notif-btn").addEventListener("click", () => { unread = 0; paint(); });
+  if (countEl) countEl.hidden = true;
 }
