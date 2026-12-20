@@ -1,4 +1,4 @@
-const CACHE_NAME = "opay-offline-v1";
+const CACHE_NAME = "opay-offline-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -30,7 +30,7 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || !event.request.url.startsWith(self.location.origin)) {
     return;
   }
-  const isCodeFile = /\.(js|html)$/.test(new URL(event.request.url).pathname) || event.request.mode === "navigate";
+  const isCodeFile = /\.(js|html|css)$/.test(new URL(event.request.url).pathname) || event.request.mode === "navigate";
 
   if (isCodeFile) {
     event.respondWith(
