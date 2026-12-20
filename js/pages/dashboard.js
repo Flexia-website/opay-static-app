@@ -70,14 +70,14 @@ function renderDashboard(container) {
     return `
     <div style="background:${primaryColor};padding:0.95rem 1rem;border-radius:1rem;color:white;">
       <div class="flex justify-between items-center" style="margin-bottom:0.45rem;">
-        <div class="flex items-center" style="gap:4px;min-width:0;">
+        <div class="flex items-center" style="gap:4px;min-width:0;flex:1 1 auto;overflow:hidden;">
           ${iconOrImage("shield-check", "balance-shield", 16, "white")}
-          <span style="font-size:0.82rem;font-weight:600;white-space:nowrap;">Available Balance</span>
-          <button id="toggle-balance" aria-label="Show or hide balance" style="display:flex;align-items:center;justify-content:center;border:none;background:none;color:rgba(255,255,255,0.9);padding:0 0 0 2px;">
+          <span style="font-size:clamp(0.7rem,3.5vw,0.82rem);font-weight:600;white-space:nowrap;">Available Balance</span>
+          <button id="toggle-balance" aria-label="Show or hide balance" style="display:flex;align-items:center;justify-content:center;border:none;background:none;color:rgba(255,255,255,0.9);padding:0 8px 0 2px;">
             ${Icon(showBalance ? "eye" : "eye-off", { size: 15 })}
           </button>
         </div>
-        <span id="tx-history-link" style="font-size:0.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:2px;white-space:nowrap;">Transaction History ${Icon("chevron-right", { size: 15 })}</span>
+        <span id="tx-history-link" style="font-size:clamp(0.7rem,3.5vw,0.82rem);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:2px;white-space:nowrap;flex-shrink:0;">Transaction History ${Icon("chevron-right", { size: 15 })}</span>
       </div>
       <div class="flex justify-between items-center">
         <h2 id="balance-amount" style="font-size:${balanceFontSize};font-weight:800;margin:0;display:flex;align-items:center;gap:6px;white-space:nowrap;">${balanceDisplay} ${Icon("chevron-right", { size: 18 })}</h2>
@@ -134,7 +134,7 @@ function renderDashboard(container) {
                 ? `<img src="${profilePhoto}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;" />`
                 : `<span style="color:#fff;display:flex;">${Icon("user", { size: Math.round(20 * (profilePhotoSize || 1)) })}</span>`
             }
-            <span class="dash-medal">1</span>
+            <svg class="dash-medal" width="22" height="27" viewBox="0 0 24 29" aria-label="Tier 3"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d9a21b"/></linearGradient></defs><path d="M6.5 1l5.7 10.2-4 2.3L2.6 4z" fill="#e0a82e"/><path d="M17.5 1l-5.7 10.2 4 2.3 5.6-9.5z" fill="#f4cb62"/><circle cx="12" cy="18" r="9" fill="url(#mg)" stroke="#fff6cf" stroke-width="1.4"/><circle cx="12" cy="18" r="6.3" fill="none" stroke="#fff3bf" stroke-width="0.9" opacity=".85"/><text x="12" y="22" text-anchor="middle" font-size="11" font-weight="800" font-family="Arial,sans-serif" fill="#7a4b00">3</text></svg>
           </button>
           <h1 class="dash-greet">Hi, CLINTON</h1>
         </div>
@@ -152,7 +152,7 @@ function renderDashboard(container) {
       </header>
       <div id="notif-pop" class="notif-pop" role="status" hidden></div>
 
-      <div style="flex:1;overflow-y:auto;padding:0.25rem 1rem 3.5rem;display:flex;flex-direction:column;gap:0.75rem;">
+      <div style="flex:1;overflow-y:auto;overflow-x:hidden;padding:0.25rem 1rem 3.5rem;display:flex;flex-direction:column;gap:0.75rem;">
         <div id="balance-card-wrap">${renderBalanceCard()}</div>
 
         <div class="d-card" style="padding:1.1rem 0.5rem;">
@@ -177,9 +177,9 @@ function renderDashboard(container) {
                 : `<svg width="52" height="42" viewBox="0 0 56 44" aria-hidden="true"><rect x="3" y="9" width="46" height="32" rx="5" fill="#5b86f5"/><path d="M4 12l22 17L48 12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="46" cy="9" r="7" fill="#f5a524"/><path d="M46 5v4.5M46 12.2v.1" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`
             }
           </div>
-          <div style="min-width:0;">
-            <h3 style="font-weight:700;font-size:1rem;margin:0;line-height:1.25;color:#111827;white-space:nowrap;">Take Control, Stay Informed</h3>
-            <p style="font-size:0.82rem;color:#6b7280;margin:3px 0 0;line-height:1.25;white-space:nowrap;">Add your email, get the latest from OPay</p>
+          <div style="min-width:0;flex:1;">
+            <h3 style="font-weight:700;font-size:1rem;margin:0;line-height:1.25;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Take Control, Stay Informed</h3>
+            <p style="font-size:0.82rem;color:#6b7280;margin:3px 0 0;line-height:1.25;">Add your email, get the latest from OPay</p>
           </div>
         </div>
 

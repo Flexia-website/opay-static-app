@@ -529,7 +529,7 @@ html.login-route, html.login-route body { height: 100%; overflow: hidden; oversc
 .dash-header{padding:0.85rem 1rem 0.6rem}
 .dash-avatar{position:relative;width:2.6rem;height:2.6rem;background:#0b0b0b;border:none;overflow:visible}
 .dash-avatar > img{border-radius:9999px}
-.dash-medal{position:absolute;right:-5px;bottom:-5px;width:1.05rem;height:1.05rem;border-radius:9999px;background:#d9966b;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1.5px solid #f5f6f8}
+
 .dash-greet{font-size:1.15rem;font-weight:700}
 .dash-hr{gap:0.35rem}
 .dash-ic{width:2.75rem;height:2.75rem}
@@ -541,3 +541,7 @@ html.login-route, html.login-route body { height: 100%; overflow: hidden; oversc
 .d-label{font-size:0.875rem;font-weight:500;color:#4b5563}
 .d-badge{position:absolute;top:-6px;right:-12px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:9999px;white-space:nowrap}
 .d-refer{border-radius:1rem;padding:1rem;background:linear-gradient(135deg,#e6f6ee,#f0faf5 55%,#e2f4ec)}
+
+html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.dash-medal{position:absolute;right:-7px;bottom:-9px;width:22px;height:27px;background:none;border:none;border-radius:0}
+.dash-greet{min-width:0}
