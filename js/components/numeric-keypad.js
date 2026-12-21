@@ -15,35 +15,36 @@ function openNumericKeypad(opts) {
 
   const panel = document.createElement("div");
   panel.style.cssText =
-    "position:fixed;left:0;right:0;bottom:0;height:42vh;width:100%;display:flex;flex-direction:column;background:#fff;box-shadow:0 -2px 12px rgba(0,0,0,0.08);z-index:999;transform:translateY(100%);transition:transform 0.28s cubic-bezier(.22,.8,.28,1);max-width:420px;margin-left:auto;margin-right:auto;";
+    "position:fixed;left:0;right:0;bottom:0;height:42vh;width:100%;display:flex;flex-direction:column;background:#f2f3f5;box-shadow:0 -2px 12px rgba(0,0,0,0.08);z-index:999;transform:translateY(100%);transition:transform 0.28s cubic-bezier(.22,.8,.28,1);max-width:420px;margin-left:auto;margin-right:auto;";
 
   function keyBtn(key, label, opts2) {
     opts2 = opts2 || {};
     const hidden = opts2.hidden ? "visibility:hidden;" : "";
-    return `<button data-key="${key}" style="font-size:1.75rem;font-weight:400;color:#111827;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;cursor:pointer;padding:0;width:100%;height:100%;${hidden}">${label}</button>`;
+    return `<button data-key="${key}" style="font-size:1.75rem;font-weight:400;color:#111827;background:#fff;border:none;border-radius:8px;cursor:pointer;padding:0;width:100%;height:100%;${hidden}">${label}</button>`;
   }
 
   panel.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:0.875rem 1rem;">
-      <div style="display:flex;align-items:center;gap:5px;font-size:0.75rem;color:#374151;">
+      <div style="display:flex;align-items:center;gap:6px;font-size:0.875rem;color:#6b7280;">
         <span style="color:var(--opay-primary);display:flex;align-items:center;">${Icon("shield-check", { size: 15, class: "" })}</span>
         <span>OPay Secure Numeric Keypad</span>
       </div>
-      <button data-done style="font-size:0.8125rem;color:var(--opay-primary);font-weight:500;background:none;border:none;cursor:pointer;">Done</button>
+      <button data-done style="font-size:0.9375rem;color:var(--opay-primary);font-weight:500;background:none;border:none;cursor:pointer;">Done</button>
     </div>
-    <div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:8px;padding:1rem;border-top:none;">
+    <div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:8px;padding:0.5rem 0.5rem 1rem;border-top:none;">
       ${[1, 2, 3].map((n) => keyBtn(n, n, { borderRight: true })).join("")}
       ${keyBtn(4, 4, { borderRight: true })}${keyBtn(5, 5, { borderRight: true })}${keyBtn(6, 6, { borderRight: true })}
       ${keyBtn(7, 7, { borderRight: true })}${keyBtn(8, 8, { borderRight: true })}${keyBtn(9, 9, { borderRight: true })}
       ${decimal ? keyBtn(".", ".", { borderRight: true }) : keyBtn("", "", { borderRight: true, hidden: true })}
       ${keyBtn(0, 0, { borderRight: true })}
-      <button data-backspace style="font-size:1.5rem;color:#111827;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">${Icon("delete", { size: 22, class: "" })}</button>
+      <button data-backspace style="font-size:1.5rem;color:#111827;background:#fff;border:none;border-radius:8px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;width:100%;height:100%;">${Icon("delete", { size: 22, class: "" })}</button>
     </div>`;
 
   document.body.appendChild(backdrop);
   document.body.appendChild(panel);
+  document.body.classList.add("keypad-open"); // lets the page make room above the keypad
   requestAnimationFrame(() => {
-    backdrop.style.background = "rgba(0,0,0,0.15)";
+    backdrop.style.background = "rgba(0,0,0,0)"; // no dimming, like the OPay app
     panel.style.transform = "translateY(0)";
   });
 
@@ -51,6 +52,7 @@ function openNumericKeypad(opts) {
   function close() {
     if (closed) return;
     closed = true;
+    document.body.classList.remove("keypad-open");
     backdrop.style.background = "rgba(0,0,0,0)";
     panel.style.transform = "translateY(100%)";
     setTimeout(() => {

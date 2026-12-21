@@ -545,3 +545,18 @@ html.login-route, html.login-route body { height: 100%; overflow: hidden; oversc
 html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .dash-medal{position:absolute;right:-7px;bottom:-9px;width:22px;height:27px;background:none;border:none;border-radius:0}
 .dash-greet{min-width:0}
+
+/* Password login like the OPay app: green focus border, room above the keypad */
+#pw-input:focus { border-color: var(--opay-primary) !important; }
+body.keypad-open .login-screen { padding-bottom: calc(42vh + 0.5rem) !important; justify-content: flex-start !important; }
+body.keypad-open .login-screen > div:nth-child(2) { margin-top: auto; margin-bottom: auto; }
+body.keypad-open #pw-input { border-color: var(--opay-primary) !important; }
+.login-screen > div:nth-child(2) > div:first-child,
+.login-screen div[style*="border-radius:9999px"][style*="width"] { flex-shrink: 0 !important; aspect-ratio: 1 / 1; }
+@media (max-height: 700px) {
+  body.keypad-open .login-screen > div:nth-child(2) > div:first-child { width: 2.6rem !important; height: 2.6rem !important; }
+  body.keypad-open .login-screen h2 { margin-bottom: 0.9rem !important; }
+  body.keypad-open .login-screen > div:first-child { margin-bottom: 0.25rem !important; padding: 0.25rem 0 !important; }
+  body.keypad-open .login-screen #login-submit { margin-top: -0.9rem; }
+  body.keypad-open .login-screen #switch-fingerprint { display: none; }
+}

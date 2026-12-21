@@ -54,13 +54,13 @@ function renderLoginPage(container) {
         <div style="width:100%;display:flex;flex-direction:column;gap:0;">
           <div style="position:relative;width:100%;">
             <input id="pw-input" type="${showPassword ? "text" : "password"}" readonly value="${password}" placeholder="••••••"
-              style="width:100%;height:calc(2.5rem * 1);padding:0 calc(2.25rem * 1) 0 calc(0.875rem * 1);border-radius:16px;border:1.5px solid #d1d5db;outline:none;font-size:calc(0.875rem * 1);background:white;letter-spacing:0.15em;" />
+              style="width:100%;height:3.5rem;padding:0 2.75rem 0 1rem;border-radius:10px;border:1.5px solid #e5e7eb;outline:none;font-size:1.1rem;background:white;letter-spacing:0.2em;box-sizing:border-box;" />
             <button id="toggle-pw" style="position:absolute;right:calc(0.875rem * 1);top:50%;transform:translateY(-50%);background:none;border:none;color:#6b7280;cursor:pointer;display:flex;align-items:center;">${Icon(showPassword ? "eye" : "eye-off", { size: 16 })}</button>
           </div>
-          <div style="display:flex;justify-content:flex-end;margin:calc(0.375rem * 1) 0 calc(1rem * 1);padding:0;">
-            <button id="forgot-password-btn" style="font-size:calc(0.75rem * 1);color:var(--opay-primary);font-weight:500;background:none;border:none;cursor:pointer;">Forgot Password?</button>
+          <div style="display:flex;justify-content:flex-end;margin:0.55rem 0 2.1rem;padding:0;">
+            <button id="forgot-password-btn" style="font-size:0.95rem;color:var(--opay-primary);font-weight:500;background:none;border:none;cursor:pointer;">Forgot Password?</button>
           </div>
-          <button id="login-submit" ${password.length < 6 ? "disabled" : ""} style="width:100%;height:calc(2.5rem * 1);border-radius:9999px;color:white;font-size:calc(0.875rem * 1);font-weight:500;border:none;cursor:pointer;background:${
+          <button id="login-submit" ${password.length < 6 ? "disabled" : ""} style="width:78%;align-self:center;height:3rem;border-radius:9999px;color:white;font-size:1.05rem;font-weight:700;border:none;cursor:pointer;background:${
             password.length < 6 ? "rgba(0,189,106,0.5)" : "var(--opay-primary)"
           };">Login</button>
 
