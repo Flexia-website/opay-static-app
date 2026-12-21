@@ -498,9 +498,12 @@ html.login-route, html.login-route body { height: 100%; overflow: hidden; oversc
   overflow: hidden; box-sizing: border-box; background: #fff;
   padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem) !important;
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem) !important;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 .login-screen > * { flex-shrink: 1; min-height: 0; }
+/* Keep the main login block vertically centered in whatever space is left
+   under the logo, whether the numeric keypad is open or not. */
+.login-screen > div:nth-child(2) { margin-top: auto; margin-bottom: auto; }
 @media (max-height: 700px) {
   .login-screen h2 { margin-bottom: 1rem !important; }
   .login-screen button, .login-screen input { min-height: 2.5rem; }
