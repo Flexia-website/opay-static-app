@@ -14,6 +14,9 @@ function renderAirtimePage(container) {
   let amount = "";
   let selectedAmount = "";
   let useCashbackForPayment = false;
+  let showNumberHistory = false;
+  let adIndex = 0;
+  let stopAdTimer = null;
 
   function networkLogo(net, size) {
     const { networkImages } = Stores.customization.get();
@@ -40,6 +43,10 @@ function renderAirtimePage(container) {
         </div>
         <button id="history-btn" style="background:none;border:none;color:${primaryColor};font-weight:600;font-size:0.9375rem;">History</button>
       </header>
+
+      <div style="background:white;padding-top:0.75rem;">
+        ${renderAdBanner(adIndex)}
+      </div>
 
       <div style="background:white;padding:0 1rem 1rem;position:relative;">
         <div class="flex items-center justify-between" style="padding:0.5rem 0;">
@@ -74,6 +81,7 @@ function renderAirtimePage(container) {
           </div>`
             : ""
         }
+        ${renderRecentNumbersDropdown({ show: showNumberHistory && !showNetworkPicker, phoneNumber })}
       </div>
 
       <div style="height:0.5rem;background:#f9fafb;"></div>
@@ -175,12 +183,39 @@ function renderAirtimePage(container) {
       phoneInput.addEventListener("change", () => {
         phoneNumber = phoneInput.value || phoneNumber;
       });
+      phoneInput.addEventListener("focus", () => {
+        showNetworkPicker = false;
+        showNumberHistory = true;
+        render();
+      });
     }
+    bindRecentNumbersDropdown(container, {
+      onPick: (number) => {
+        phoneNumber = number;
+        showNumberHistory = false;
+        render();
+      },
+      onRerender: render,
+    });
+    container.addEventListener("click", (e) => {
+      if (showNumberHistory && !e.target.closest(".recent-numbers-dropdown") && !e.target.closest("#phone-input")) {
+        showNumberHistory = false;
+        render();
+      }
+    });
+
+    if (stopAdTimer) stopAdTimer();
+    stopAdTimer = startAdBannerTimer(() => {
+      adIndex = (adIndex + 1) % window.AD_BANNERS.length;
+      const banner = container.querySelector("#ad-banner");
+      if (banner) banner.outerHTML = renderAdBanner(adIndex);
+    });
 
     const networkToggle = container.querySelector("#network-toggle");
     if (networkToggle) {
       networkToggle.addEventListener("click", () => {
         showNetworkPicker = !showNetworkPicker;
+        showNumberHistory = false;
         render();
       });
     }
@@ -248,6 +283,7 @@ function renderAirtimePage(container) {
           recipientLabel: phoneNumber,
           onConfirm: () => {
             const cashbackEarned = amountValue * 0.005;
+            window.RecentNumbers.add(phoneNumber, selectedNetwork);
             if (cashbackToUse > 0) Stores.cashback.useCashback(cashbackToUse);
             Stores.balance.set({ balance: Stores.balance.get().balance - remainingAmount });
             Stores.cashback.addCashback(cashbackEarned);
