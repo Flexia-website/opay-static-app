@@ -27,7 +27,7 @@ function renderDashboard(container) {
     { icon: "play", label: "TV", path: "/tv", key: "tv" },
     { icon: "credit-card", label: "SafeBox", path: "/safebox", key: "safebox" },
     { icon: "hand-heart", label: "Loan", badge: "Hot", path: "/loan", key: "loan" },
-    { icon: "megaphone", label: "Invitation", badge: "₦5600", path: "/invitation", key: "invitation" },
+    { icon: "megaphone", label: "Invitation", badge: "₦5,600", path: "/invitation", key: "invitation" },
     { icon: "more-horizontal", label: "More", path: "/more", key: "more" },
   ];
 
@@ -39,12 +39,12 @@ function renderDashboard(container) {
     withdraw: `<rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M9 15l6-6M10 9h5v5" stroke="${MINT}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
     airtime: `<rect x="5.5" y="2" width="13" height="20" rx="2.6"/><rect x="9" y="12.5" width="1.7" height="3.5" rx=".6" fill="${MINT}"/><rect x="11.2" y="10" width="1.7" height="6" rx=".6" fill="${MINT}"/><rect x="13.4" y="7.5" width="1.7" height="8.5" rx=".6" fill="${MINT}"/><rect x="10" y="18.6" width="4" height="1.2" rx=".6" fill="${MINT}"/>`,
     data: `<rect x="5.5" y="2" width="13" height="20" rx="2.6"/><path d="M10 15.5V8.5M8.3 10.2 10 8.5l1.7 1.7M14 8.5v7M12.3 13.8l1.7 1.7 1.7-1.7" stroke="${MINT}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="18.6" width="4" height="1.2" rx=".6" fill="${MINT}"/>`,
-    betting: `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.4" fill="${MINT}"/><path d="M12 5.4V8.6M12 15.4v3.2M5.6 10l3 1M18.4 10l-3 1M8 18.6l1.8-2.6M16 18.6l-1.8-2.6" stroke="${MINT}" stroke-width="1.5" stroke-linecap="round"/>`,
+    betting: `<circle cx="12" cy="12" r="10"/><path d="M12 6.2 15.8 9l-1.4 4.5h-4.8L8.2 9z" fill="${MINT}"/><path d="M12 2.2v4M12 17.8v4M3 9.3l3.6 1.3M17.4 13.4 21 14.7M3 14.7l3.6-1.3M17.4 10.6 21 9.3" stroke="${MINT}" stroke-width="1.3" stroke-linecap="round"/>`,
     tv: `<rect x="2.5" y="7.5" width="19" height="14" rx="3"/><path d="M8 3l4 3.8L16 3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.2 11v6.4l5.4-3.2z" fill="${MINT}"/>`,
     safebox: `<path d="M4 5h13a3 3 0 0 1 3 3H5a1 1 0 0 1 0-2z"/><rect x="2" y="7" width="20" height="14" rx="3"/><rect x="14" y="11.5" width="8" height="5" rx="2.5" fill="${MINT}"/><circle cx="17.2" cy="14" r="1.1"/>`,
     loan: `<circle cx="12" cy="7" r="5.2"/><path d="M9.8 9.5V4.6l4.4 4.9V4.6M9.2 6.2h5.6M9.2 7.8h5.6" stroke="${MINT}" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 15.5l4.2-2 5 1.6h3.3l5.7-2.6 2 2-8.2 6.2H8.2L2 19z"/>`,
     invitation: `<path d="M3 9.5v5a1.2 1.2 0 0 0 1.2 1.2H6l8.2 4.8V3.5L6 8.3H4.2A1.2 1.2 0 0 0 3 9.5z"/><path d="M17.3 8.6a4.6 4.6 0 0 1 0 6.8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M9.2 10.2v2.8M11.4 9.2v4.6" stroke="${MINT}" stroke-width="1.4" stroke-linecap="round"/>`,
-    more: `<path d="M12 2.5 2 7.5l10 5 8-4v5.7h2V7.5z"/><path d="M6 11.8v3.7c0 1.5 2.7 3 6 3s6-1.5 6-3v-3.7l-6 3z"/>`
+    more: `<path d="M12 2.5 2 7.2l10 4.6 8-3.7v5.3h1.6V7.2z"/><path d="M6 10.8v3.4c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-3.4l-6 2.8z"/><circle cx="18.5" cy="18.3" r="4.4" fill="#fff"/><circle cx="18.5" cy="18.3" r="4.4" fill="${MINT}" opacity=".55"/><path d="M17 16.1v4.4l3.6-2.2z"/>`
   };
   const HEADER_ICONS = {
     help: `<path d="M4.5 14v-2.2a7.5 7.5 0 0 1 15 0V14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.8" y="13" width="3.8" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="17.4" y="13" width="3.8" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.3 19.2c0 1.7-2 2.6-4.6 2.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
@@ -134,7 +134,7 @@ function renderDashboard(container) {
                 ? `<img src="${profilePhoto}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:9999px;" />`
                 : `<span style="color:#fff;display:flex;">${Icon("user", { size: Math.round(20 * (profilePhotoSize || 1)) })}</span>`
             }
-            <svg class="dash-medal" width="22" height="27" viewBox="0 0 24 29" aria-label="Tier 3"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d9a21b"/></linearGradient></defs><path d="M6.5 1l5.7 10.2-4 2.3L2.6 4z" fill="#e0a82e"/><path d="M17.5 1l-5.7 10.2 4 2.3 5.6-9.5z" fill="#f4cb62"/><circle cx="12" cy="18" r="9" fill="url(#mg)" stroke="#fff6cf" stroke-width="1.4"/><circle cx="12" cy="18" r="6.3" fill="none" stroke="#fff3bf" stroke-width="0.9" opacity=".85"/><text x="12" y="22" text-anchor="middle" font-size="11" font-weight="800" font-family="Arial,sans-serif" fill="#7a4b00">3</text></svg>
+            <svg class="dash-medal" width="22" height="27" viewBox="0 0 24 29" aria-label="Tier 1"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9bb"/><stop offset="1" stop-color="#e8a877"/></linearGradient></defs><path d="M9 3h6v4.6l-3 2-3-2z" fill="#d99a68"/><path d="M12 9.2 23.8 15 12 20.8 .2 15z" fill="url(#mg)" stroke="#fff1e2" stroke-width="1.1"/><circle cx="12" cy="15" r="5.8" fill="url(#mg)" stroke="#fff1e2" stroke-width="1.1"/><text x="12" y="18.3" text-anchor="middle" font-size="10" font-weight="800" font-family="Arial,sans-serif" fill="#8a5a33">1</text></svg>
           </button>
           <h1 class="dash-greet">Hi, CLINTON</h1>
         </div>
