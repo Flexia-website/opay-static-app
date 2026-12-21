@@ -121,21 +121,9 @@ button:not(:disabled):active { transform: scale(0.96); }
 ::-webkit-scrollbar-thumb { background: rgb(0 0 0 / 0.15); border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: rgb(0 0 0 / 0.25); }
 
-/* Responsive layout for different screen sizes */
-@media (max-width: 768px) {
-  /* Mobile */
-  body { font-size: 14px; }
-}
-
-@media (min-width: 769px) and (max-width: 1028px) {
-  /* Tablet */
-  body { font-size: 15px; }
-}
-
-@media (min-width: 1029px) {
-  /* Desktop 1029px+ */
-  body { font-size: 16px; }
-}
+/* Fixed design: same type scale on every screen */
+html { font-size: 16px; }
+body { font-size: 15px; }
 
 /* ---- Layout utilities ---- */
 .min-h-screen { min-height: 100vh; }
@@ -563,3 +551,31 @@ body.keypad-open #pw-input { border-color: var(--opay-primary) !important; }
   body.keypad-open .login-screen #login-submit { margin-top: -0.9rem; }
   body.keypad-open .login-screen #switch-fingerprint { display: none; }
 }
+
+
+/* ---- Identical layout on every screen: fixed phone-width canvas, centered ---- */
+:root { --app-width: 430px; }
+html, body { background: #f5f6f8; }
+#root {
+  width: 100% !important;
+  max-width: var(--app-width) !important;
+  margin: 0 auto !important;
+  min-height: 100vh;
+  background: hsl(var(--background));
+  box-shadow: 0 0 40px rgb(0 0 0 / 0.06);
+}
+.app-bottom-nav {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  width: 100% !important;
+  max-width: var(--app-width) !important;
+}
+.login-screen {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  width: 100% !important;
+  max-width: var(--app-width) !important;
+}
+#toast-container, .notif-pop { max-width: var(--app-width); }
