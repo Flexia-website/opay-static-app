@@ -7,18 +7,34 @@ function renderToBankPage(container) {
   let verifiedAccount = null;
 
   const carousel = createAdCarousel({ set: "bank", start: 2 });
-  const RECENTS = [
-    { name: "FRIDAY NATHANIEL UDO", number: "8790128230", bank: "FIRSTMONIE WALLET", logo: "fbn" },
-    { name: "ROBINSON BOMA RHODA", number: "3129649732", bank: "First Bank Of Nigeria", logo: "first" },
-  ];
-  const bankBadge = (k) =>
-    k === "fbn"
-      ? `<div style="width:33px;height:33px;border-radius:50%;background:#0b2150;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;"><span style="width:12px;height:10px;background:#e0b020;border-radius:2px;"></span><span style="font-size:4.5px;color:#fff;font-weight:700;margin-top:2px;">FBNMobile</span></div>`
-      : `<div style="width:33px;height:33px;border-radius:50%;background:#0b2150;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="font-size:15px;line-height:1;">🐘</span></div>`;
+  // Recent recipients come from real completed transfers, never hardcoded.
+  const getRecents = () => {
+    const seen = new Set();
+    return Stores.transaction.get().transactions
+      .filter((t) => t.recipientMeta && t.status === "Successful")
+      .filter((t) => {
+        const k = t.recipientMeta.account;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      })
+      .slice(0, 5)
+      .map((t) => t.recipientMeta);
+  };
+  let RECENTS = getRecents();
+  // Real bank logo from the bank database; falls back to the bank's initial.
+  const bankBadge = (bankName) => {
+    const b = (window.NIGERIAN_BANKS || []).find((x) => x.name === bankName || (bankName && bankName.toLowerCase().includes(x.name.toLowerCase().split(" ")[0])));
+    const logo = b ? b.logo : null;
+    return logo
+      ? `<div style="width:33px;height:33px;border-radius:50%;background:#fff;border:1px solid #eee;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;"><img src="${logo}" alt="${bankName}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;" onerror="handleBankLogoError(this)"/></div>`
+      : `<div style="width:33px;height:33px;border-radius:50%;background:#e5e7eb;color:#374151;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:13px;">${(bankName || "?").charAt(0)}</div>`;
+  };
   const chevR = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>`;
 
   function render() {
     const { primaryColor } = Stores.customization.get();
+    RECENTS = getRecents();
     const ready = /^\d{10}$/.test(accountNumber.replace(/\s/g, "")) && !!selectedBank;
 
     container.innerHTML = `
@@ -61,7 +77,7 @@ function renderToBankPage(container) {
               <div style="font-size:15.5px;font-weight:500;color:#222;line-height:20px;">${r.name}</div>
               <div style="font-size:15px;color:#8c9097;line-height:20px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.number} ${r.bank}</div>
             </div>
-            ${bankBadge(r.logo)}
+            ${bankBadge(r.bank)}
           </div>`).join("")}
         </div>
       </div>
@@ -94,6 +110,7 @@ function renderToBankPage(container) {
     container.querySelectorAll("[data-recent]").forEach((row) =>
       row.addEventListener("click", () => {
         const r = RECENTS[+row.dataset.recent];
+        if (!r) return;
         accountNumber = r.number;
         accountName = r.name;
         const match = NIGERIAN_BANKS.find((b) => r.bank.toLowerCase().includes(b.name.toLowerCase()) || b.name.toLowerCase().includes(r.bank.toLowerCase().split(" ")[0]));
@@ -214,6 +231,7 @@ function renderToBankPage(container) {
       amount: `-₦${formatMoney(amt)}`,
       status: 'Successful',
       recipient: `${name}<br/>${bank} | ${account}`,
+      recipientMeta: { name, number: account, account, bank },
       icon: 'building-2'
     });
     Stores.balance.set(s => ({ balance: s.balance - parseFloat(amt) }));

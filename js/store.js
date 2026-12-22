@@ -119,24 +119,7 @@ safeboxStore.updateSafeboxBalance = (amount) =>
 
 // ---- Transaction store ----
 const transactionStore = createStore("opay-transactions", {
-  transactions: [
-    {
-      id: "1",
-      type: "Bonus from Data Purchase",
-      amount: "+₦2.70",
-      date: "Feb 14th, 14:35:44",
-      status: "Successful",
-      icon: "gift",
-    },
-    {
-      id: "2",
-      type: "Mobile data",
-      amount: "-₦270.00",
-      date: "Feb 14th, 14:35:28",
-      status: "Successful",
-      icon: "smartphone",
-    },
-  ],
+  transactions: [],
 });
 transactionStore.addTransaction = (transaction) => {
   const now = new Date();
