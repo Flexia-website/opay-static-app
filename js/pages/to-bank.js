@@ -6,157 +6,117 @@ function renderToBankPage(container) {
   let amount = "";
   let verifiedAccount = null;
 
+  const carousel = createAdCarousel({ set: "bank", start: 2 });
+  const RECENTS = [
+    { name: "FRIDAY NATHANIEL UDO", number: "8790128230", bank: "FIRSTMONIE WALLET", logo: "fbn" },
+    { name: "ROBINSON BOMA RHODA", number: "3129649732", bank: "First Bank Of Nigeria", logo: "first" },
+  ];
+  const bankBadge = (k) =>
+    k === "fbn"
+      ? `<div style="width:33px;height:33px;border-radius:50%;background:#0b2150;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;"><span style="width:12px;height:10px;background:#e0b020;border-radius:2px;"></span><span style="font-size:4.5px;color:#fff;font-weight:700;margin-top:2px;">FBNMobile</span></div>`
+      : `<div style="width:33px;height:33px;border-radius:50%;background:#0b2150;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="font-size:15px;line-height:1;">🐘</span></div>`;
+  const chevR = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>`;
+
   function render() {
+    const { primaryColor } = Stores.customization.get();
+    const ready = /^\d{10}$/.test(accountNumber.replace(/\s/g, "")) && !!selectedBank;
+
     container.innerHTML = `
-      <div style="display:flex;flex-direction:column;min-height:100vh;">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem;background:white;border-bottom:1px solid #e5e7eb;">
-          <div style="display:flex;align-items:center;gap:0.75rem;">
-            <button id="back-btn" style="background:none;border:none;color:#111827;cursor:pointer;display:flex;align-items:center;justify-content:center;">${Icon('chevron-left', {size: 20})}</button>
-            <h1 style="font-size:1.125rem;font-weight:700;margin:0;color:#111827;">Transfer to Bank Account</h1>
-          </div>
-          <a href="#" style="color:#00B876;font-weight:600;font-size:0.9375rem;text-decoration:none;">History</a>
+    <div style="min-height:100vh;background:#f5f6f8;padding-bottom:24px;">
+      ${opayHeader("Transfer to Bank Account", "#222")}
+      <div style="padding:0 16px;">
+        ${carousel.html("")}
+        <div style="margin-top:13px;height:49px;border-radius:10px;background:#eeeafd;display:flex;align-items:center;padding:0 17px;gap:9px;color:#7c5cf0;">
+          <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7c5cf0"/><path d="M13.5 4L7 13h4.5L10.5 20 17 11h-4.5z" fill="#fff"/></svg>
+          <span style="font-size:15.5px;font-weight:500;">Free transfers for the day: <b style="font-size:21px;font-weight:700;">3</b></span>
         </div>
 
-        <div class="pb-nav-safe" style="flex:1;overflow-y:auto;">
-          <div style="padding:1rem;">
-            <!-- Promo Card -->
-            <div style="background:linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);border-radius:1rem;padding:1.5rem;margin-bottom:1.5rem;color:white;position:relative;overflow:hidden;">
-              <div style="position:absolute;top:-20px;right:-20px;opacity:0.1;font-size:3rem;display:flex;align-items:center;justify-content:center;color:#ffffff;">${Icon('thumbs-up', {size: 80})}</div>
-              <div style="position:relative;z-index:1;">
-                <p style="font-size:0.8125rem;margin:0 0 0.5rem;opacity:0.9;">Largest & Fastest & Lowest Fees</p>
-                <h2 style="font-size:1.25rem;font-weight:800;margin:0.5rem 0;color:white;">OPay is Okay · Easy Payment</h2>
-                <button style="background:#00B876;color:white;border:none;padding:0.5rem 1.5rem;border-radius:9999px;font-weight:600;font-size:0.875rem;cursor:pointer;margin-top:1rem;">Try Now</button>
-              </div>
-            </div>
-
-            <!-- Free transfers info -->
-            <div style="background:#f3e8ff;border-radius:0.75rem;padding:1rem;margin-bottom:1.5rem;display:flex;gap:0.75rem;">
-              <span style="display:flex;align-items:center;justify-content:center;color:#7c3aed;">${Icon('zap', {size: 18})}</span>
-              <div>
-                <p style="font-size:0.875rem;font-weight:700;color:#7c3aed;margin:0;">Free transfers for the day: 3</p>
-              </div>
-            </div>
-
-            <!-- Recipient Account Section -->
-            <div style="margin-bottom:1.5rem;">
-              <h3 style="font-size:0.9375rem;font-weight:700;color:#111827;margin:0 0 1rem;">Recipient Account</h3>
-              
-              <input id="account-input" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Enter Account Number" style="width:100%;padding:0.875rem;border:1px solid #e5e7eb;border-radius:0.75rem;font-size:0.9375rem;margin-bottom:0.75rem;font-family:inherit;" />
-              
-              <input id="account-name-input" type="text" placeholder="Recipient Name" style="width:100%;padding:0.875rem;border:1px solid #e5e7eb;border-radius:0.75rem;font-size:0.9375rem;margin-bottom:1rem;font-family:inherit;" />
-
-              <div id="bank-select" style="padding:0.875rem;border:1px solid #e5e7eb;border-radius:0.75rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:white;margin-bottom:1rem;">
-                <span style="color:${selectedBank ? '#111827' : '#9ca3af'};font-size:0.9375rem;">${selectedBank || 'Select Bank'}</span>
-                <span style="color:#00B876;">›</span>
-              </div>
-
-              <div style="margin-bottom:1rem;">
-                <label style="font-size:0.8125rem;color:#6b7280;display:block;margin-bottom:0.5rem;">Amount</label>
-                <input id="amount-input" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount" value="${amount}" style="width:100%;padding:0.875rem;border:1px solid #e5e7eb;border-radius:0.75rem;font-size:0.9375rem;font-family:inherit;" />
-              </div>
-
-              <!-- Account Name Display (after verification) -->
-              ${verifiedAccount ? `
-                <div style="background:#ecfdf5;border:1px solid #86efac;border-radius:0.75rem;padding:1rem;margin-bottom:1rem;">
-                  <p style="font-size:0.75rem;color:#6b7280;margin:0 0 0.5rem;font-weight:500;">VERIFIED ACCOUNT NAME</p>
-                  <p style="font-size:0.9375rem;font-weight:700;color:#111827;margin:0;">${verifiedAccount.account_name}</p>
-                  <p style="font-size:0.75rem;color:#6b7280;margin:0.5rem 0 0;display:flex;align-items:center;gap:0.25rem;"><span style="display:flex;align-items:center;justify-content:center;color:#16a34a;">${Icon('check', {size: 14})}</span> Account verified successfully</p>
-                </div>
-              ` : ''}
-
-              <button id="next-btn" style="width:100%;background:#a0e0c4;color:white;border:none;padding:1rem;border-radius:9999px;font-weight:700;font-size:1rem;margin-top:1.5rem;cursor:pointer;transition:background 0.2s;">${verifiedAccount ? 'Continue' : 'Verify Account'}</button>
-            </div>
-
-            <!-- Bank Transfer Success Rate Monitor -->
-            <div style="background:white;border:1px solid #e5e7eb;border-radius:0.75rem;padding:1rem;display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;cursor:pointer;">
-              <span style="display:flex;align-items:center;justify-content:center;color:#00B876;">${Icon('bar-chart-2', {size: 18})}</span>
-              <div>
-                <p style="font-size:0.875rem;font-weight:700;color:#111827;margin:0;">Bank Transfer Success Rate Monitor</p>
-              </div>
-              <span style="margin-left:auto;color:#00B876;">›</span>
-            </div>
-
-            <!-- Recents -->
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
-                <h3 style="font-size:0.9375rem;font-weight:700;color:#111827;margin:0;">Recents</h3>
-                <span style="color:#00B876;font-size:0.8125rem;font-weight:600;">Favourites</span>
-              </div>
-
-              <div style="display:flex;align-items:center;gap:0.75rem;padding:1rem;border:1px solid #e5e7eb;border-radius:0.75rem;margin-bottom:0.75rem;cursor:pointer;">
-                <div style="width:2.5rem;height:2.5rem;border-radius:9999px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;color:#0369a1;">${Icon('user', {size: 16})}</div>
-                <div style="flex:1;">
-                  <p style="font-size:0.875rem;font-weight:600;color:#111827;margin:0;">POS Transfer-ANDREW - ONWUME</p>
-                  <p style="font-size:0.75rem;color:#6b7280;margin:0.25rem 0 0;">5995280278 MONIE POINT</p>
-                </div>
-                <div style="width:2rem;height:2rem;border-radius:50%;background:#3b82f6;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;">M</div>
-              </div>
-
-              <div style="display:flex;align-items:center;gap:0.75rem;padding:1rem;border:1px solid #e5e7eb;border-radius:0.75rem;">
-                <div style="width:2.5rem;height:2.5rem;border-radius:9999px;background:#e0f2fe;display:flex;align-items:center;justify-content:center;color:#0369a1;">${Icon('user', {size: 16})}</div>
-                <div style="flex:1;">
-                  <p style="font-size:0.875rem;font-weight:600;color:#111827;margin:0;">ROSE EJIOFOR</p>
-                  <p style="font-size:0.75rem;color:#6b7280;margin:0.25rem 0 0;">8160881049 Momo Payment Service B...</p>
-                </div>
-                <div style="width:2rem;height:2rem;border-radius:50%;background:#10b981;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;color:white;">${Icon('building-2', {size: 14})}</div>
-              </div>
-            </div>
+        <div style="margin-top:13px;background:#fff;border-radius:14px;padding:18px 16.5px 20px;">
+          <div style="font-size:17px;font-weight:700;color:#111;line-height:24px;">Recipient Account</div>
+          <div style="height:66px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;margin-top:1px;">
+            <input id="account-input" class="ph-light" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="Enter 10 digits Account Number" value="${accountNumber}" style="width:100%;border:none;outline:none;background:transparent;font-size:17px;font-family:inherit;color:#111;" />
           </div>
+          <div id="bank-select" style="height:66px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+            <span style="font-size:17px;color:${selectedBank ? "#111" : "#c9cbd1"};">${selectedBank || "Select Bank"}</span>${chevR}
+          </div>
+          <button id="next-btn" style="display:block;margin:21px 25px 0;width:calc(100% - 50px);height:49px;border-radius:9999px;border:none;color:#fff;font-size:20px;font-weight:700;background:${ready ? primaryColor : "#b3ead3"};">Next</button>
+        </div>
+
+        <div style="margin-top:13px;background:#fff;border-radius:14px;padding:13px 16.5px;display:flex;align-items:center;gap:12px;">
+          <div style="width:33px;height:33px;border-radius:50%;background:#dff3ea;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12b886" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" fill="#12b886" stroke="none"/><path d="M8 9.5a5.5 5.5 0 0 1 8 0M10 11.8a2.8 2.8 0 0 1 4 0" stroke="#fff"/><path d="M12 16v3M8 20h8"/></svg>
+          </div>
+          <div style="flex:1;font-size:16px;font-weight:500;color:#222;line-height:20px;">Bank Transfer Success Rate Monitor</div>${chevR}
+        </div>
+
+        <div style="margin-top:13px;background:#fff;border-radius:14px;overflow:hidden;">
+          <div style="position:relative;display:flex;align-items:center;height:56px;border-bottom:1px solid #eee;padding:0 18px;">
+            <span style="position:relative;font-size:18px;font-weight:700;color:${primaryColor};">Recents<span style="position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);width:21px;height:3px;border-radius:2px;background:${primaryColor};"></span></span>
+            <span style="margin-left:36px;font-size:15px;font-weight:600;color:#222;">Favourites</span>
+            <svg style="margin-left:auto;margin-right:2px;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${primaryColor}" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+          </div>
+          ${RECENTS.map((r, k) => `
+          <div data-recent="${k}" style="display:flex;align-items:center;gap:8px;margin:0 15px 0 21px;padding:17px 5px 13px 0;${k < RECENTS.length - 1 ? "border-bottom:1px solid #eee;" : ""}cursor:pointer;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15.5px;font-weight:500;color:#222;line-height:20px;">${r.name}</div>
+              <div style="font-size:15px;color:#8c9097;line-height:20px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.number} ${r.bank}</div>
+            </div>
+            ${bankBadge(r.logo)}
+          </div>`).join("")}
         </div>
       </div>
-    `;
+    </div>`;
 
-    document.getElementById("back-btn").addEventListener("click", () => navigate("/"));
-    document.getElementById("bank-select").addEventListener("click", () => {
+    bindPageHeader(container, "/dashboard");
+    carousel.bind();
+    const hb = container.querySelector("#history-btn");
+    if (hb) hb.addEventListener("click", () => navigate("/transaction-history"));
+
+    const acct = container.querySelector("#account-input");
+    const nextBtn = container.querySelector("#next-btn");
+    acct.addEventListener("input", () => {
+      accountNumber = acct.value.replace(/\D/g, "");
+      acct.value = accountNumber;
+      verifiedAccount = null;
+      const ok = accountNumber.length === 10 && !!selectedBank;
+      nextBtn.style.background = ok ? primaryColor : "#b3ead3";
+    });
+
+    container.querySelector("#bank-select").addEventListener("click", () => {
       showBankSelector((bank) => {
         selectedBank = bank;
-        // Get bank code from NIGERIAN_BANKS
-        const bankData = NIGERIAN_BANKS.find(b => b.name === bank);
+        const bankData = NIGERIAN_BANKS.find((b) => b.name === bank);
         selectedBankCode = bankData ? bankData.code : "";
         render();
       });
     });
 
-    document.getElementById("account-input").addEventListener("input", (e) => {
-      accountNumber = e.target.value;
-      verifiedAccount = null;
-    });
+    container.querySelectorAll("[data-recent]").forEach((row) =>
+      row.addEventListener("click", () => {
+        const r = RECENTS[+row.dataset.recent];
+        accountNumber = r.number;
+        accountName = r.name;
+        const match = NIGERIAN_BANKS.find((b) => r.bank.toLowerCase().includes(b.name.toLowerCase()) || b.name.toLowerCase().includes(r.bank.toLowerCase().split(" ")[0]));
+        if (match) { selectedBank = match.name; selectedBankCode = match.code; }
+        render();
+      })
+    );
 
-    const nameInput = document.getElementById("account-name-input");
-    if (nameInput) {
-      nameInput.addEventListener("input", (e) => {
-        accountName = e.target.value;
+    nextBtn.addEventListener("click", () => {
+      if (!(accountNumber.length === 10 && selectedBank)) return;
+      showAmountStep({
+        title: "Transfer to Bank Account",
+        heading: selectedBank,
+        sub: accountNumber,
+        askName: true,
+        name: accountName,
+        onContinue: (name, amt) => {
+          accountName = name || "Recipient";
+          amount = amt;
+          verifiedAccount = { account_name: accountName };
+          showBankPaymentModal(accountNumber, selectedBank, accountName, amount);
+        },
       });
-    }
-
-    const amountInp = document.getElementById("amount-input");
-    if (amountInp) {
-      amountInp.addEventListener("input", (e) => {
-        amount = e.target.value;
-      });
-    }
-
-    document.getElementById("next-btn").addEventListener("click", () => {
-      if (!accountNumber) {
-        alert("Please enter an account number");
-        return;
-      }
-      if (!selectedBank) {
-        alert("Please select a bank");
-        return;
-      }
-      if (!accountName) {
-        alert("Please enter recipient name");
-        return;
-      }
-      if (!amount) {
-        alert("Please enter amount");
-        return;
-      }
-      
-      // Skip verification, go directly to payment method
-      verifiedAccount = { account_name: accountName };
-      showBankPaymentModal(accountNumber, selectedBank, accountName, amount);
     });
   }
 

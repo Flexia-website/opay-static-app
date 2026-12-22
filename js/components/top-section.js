@@ -96,12 +96,14 @@
     ilotbet: (n, i) =>
       frame("linear-gradient(100deg,#cfe6ff,#eaf4ff)", `
         <div style="position:absolute;left:12px;top:6px;background:#fff;border-radius:9999px;padding:0 8px;font-size:10px;font-weight:900;font-style:italic;color:#111;line-height:15px;">iLOTBET</div>
+        <span style="position:absolute;right:8px;top:6px;background:#fff;border-radius:9999px;padding:0 8px;font-size:10px;font-weight:800;color:#111;line-height:15px;">OPay</span>
         <div style="position:absolute;left:12px;top:25px;font-size:10px;font-weight:800;color:#111;">Get Daily Cashback Up to</div>
         <div style="position:absolute;left:12px;top:34px;display:flex;align-items:center;gap:6px;"><span style="font-size:26px;font-weight:900;font-style:italic;color:#1d4ed8;line-height:1;">20%</span><span style="font-size:8px;color:#111;font-weight:700;line-height:1.2;border-left:1px solid #9ca3af;padding-left:6px;">+ iPhone 18 Pro<br/><span style="font-weight:500;">&amp; other amazing prizes</span></span></div>
         ${btn("View Rewards →", "#0b2a6f", "position:absolute;left:12px;bottom:7px;height:20px;padding:0 10px;border-radius:9999px;font-size:9px;")}
-        <div style="position:absolute;right:70px;top:22px;width:56px;height:36px;background:#1f2937;border-radius:3px;color:#fff;font-size:9px;font-weight:800;text-align:center;line-height:36px;">UHD 4K</div>
-        <div style="position:absolute;right:8px;top:10px;font-size:46px;line-height:1;">📱</div>
-        ${dots(n, i, "left:160px;bottom:8px;", "rgba(0,0,0,.14)")}${badgeAD}`),
+        <div style="position:absolute;right:106px;top:22px;width:56px;height:36px;background:#1f2937;border-radius:3px;color:#fff;font-size:9px;font-weight:800;text-align:center;line-height:36px;">UHD 4K</div>
+        <div style="position:absolute;right:34px;bottom:-2px;font-size:50px;line-height:1;">👩🏾</div>
+        <div style="position:absolute;right:6px;top:26px;font-size:32px;line-height:1;">📱</div>
+        ${dots(n, i, "left:122px;bottom:8px;", "rgba(0,0,0,.14)")}${badgeAD}`),
     saving: (n, i) =>
       frame("linear-gradient(100deg,#d9f7e8,#c6efdc)", `
         <div style="position:absolute;left:12px;top:12px;font-size:14px;font-weight:800;color:#111;">Saving Challenge 2027</div>
@@ -116,9 +118,89 @@
   const SETS = {
     data: ["bangbet", "ilotbet", "saving", "voucher", "owealth", "cashback", "invite"],
     airtime: ["voucher", "bangbet", "ilotbet"],
+    bank: ["bangbet", "ilotbet", "voucher", "saving", "owealth"],
+    opay: ["ilotbet", "bangbet", "voucher", "saving", "owealth", "cashback", "invite"],
   };
 
   const AVATAR = `<svg width="31" height="31" viewBox="0 0 40 40" style="display:block;"><defs><clipPath id="avc"><circle cx="20" cy="20" r="20"/></clipPath></defs><circle cx="20" cy="20" r="20" fill="#00b875"/><g clip-path="url(#avc)" fill="#fff"><circle cx="20" cy="15" r="6.5"/><path d="M6 40c0-9 6-14 14-14s14 5 14 14z"/></g></svg>`;
+
+
+  // ---- Shared page header (back arrow, title, History) ----
+  window.opayHeader = function (title, color) {
+    const p = (window.Stores && Stores.customization.get().primaryColor) || "#00b875";
+    return `<header style="position:sticky;top:0;z-index:30;background:#fff;display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 16px 0 20px;box-sizing:border-box;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <button data-nav-back style="background:none;border:none;color:#222;padding:0;line-height:0;">${Icon("chevron-left", { size: 22 })}</button>
+        <h1 style="font-size:17px;font-weight:400;color:${color || "#555"};margin:0;">${title}</h1>
+      </div>
+      <button id="history-btn" style="background:none;border:none;color:${p};font-weight:500;font-size:16px;padding:0;">History</button>
+    </header>`;
+  };
+
+  // ---- Standalone ad carousel (transfer pages) ----
+  window.createAdCarousel = function (opts) {
+    const uid = "ad" + Math.random().toString(36).slice(2, 8);
+    let idx = opts.start || 0;
+    let timer = null;
+    return {
+      html(style) {
+        const set = SETS[opts.set];
+        return `<div id="${uid}" style="${style || ""}">${AD[set[idx % set.length]](set.length, idx % set.length)}</div>`;
+      },
+      bind() {
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => {
+          const el = document.getElementById(uid);
+          if (!el) { clearInterval(timer); timer = null; return; }
+          const set = SETS[opts.set];
+          idx = (idx + 1) % set.length;
+          el.innerHTML = AD[set[idx]](set.length, idx);
+        }, 4000);
+      },
+    };
+  };
+
+  // ---- Amount step shown after the recipient is chosen (transfer pages) ----
+  window.showAmountStep = function (o) {
+    const p = (window.Stores && Stores.customization.get().primaryColor) || "#00b875";
+    const m = document.createElement("div");
+    m.style.cssText = "position:fixed;top:0;bottom:0;left:0;right:0;max-width:var(--app-width,430px);margin:0 auto;background:#f5f6f8;z-index:1000;display:flex;flex-direction:column;";
+    m.innerHTML = `
+      <header style="background:#fff;display:flex;align-items:center;gap:16px;height:52px;padding:0 16px 0 20px;">
+        <button id="as-back" style="background:none;border:none;color:#222;padding:0;line-height:0;">${Icon("chevron-left", { size: 22 })}</button>
+        <h1 style="font-size:17px;font-weight:400;color:#222;margin:0;">${o.title}</h1>
+      </header>
+      <div style="padding:16px;">
+        <div style="background:#fff;border-radius:14px;padding:18px 16.5px 20px;">
+          <div style="font-size:17px;font-weight:700;color:#111;line-height:24px;">${o.heading}</div>
+          <div style="font-size:14px;color:#8c9097;margin-top:2px;word-break:break-word;">${o.sub}</div>
+          ${o.askName ? `<input id="as-name" class="ph-light" type="text" placeholder="Recipient name" value="${o.name || ""}" style="width:100%;box-sizing:border-box;border:none;border-bottom:1px solid #f0f0f0;outline:none;font-size:17px;height:56px;font-family:inherit;color:#111;margin-top:10px;" />` : ""}
+          <div style="display:flex;align-items:center;border-bottom:1px solid #f0f0f0;height:56px;margin-top:${o.askName ? 0 : 10}px;">
+            <span style="font-size:20px;font-weight:700;color:#222;margin-right:6px;">₦</span>
+            <input id="as-amount" class="ph-light" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter amount" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:20px;font-weight:600;font-family:inherit;color:#111;" />
+          </div>
+          <button id="as-go" disabled style="margin:22px 25px 0;width:calc(100% - 50px);height:49px;border-radius:9999px;border:none;color:#fff;font-size:19px;font-weight:700;background:#b3ead3;">Continue</button>
+        </div>
+      </div>`;
+    document.body.appendChild(m);
+    const amt = m.querySelector("#as-amount");
+    const go = m.querySelector("#as-go");
+    const upd = () => {
+      const ok = parseFloat(String(amt.value).replace(/,/g, "")) > 0;
+      go.disabled = !ok;
+      go.style.background = ok ? p : "#b3ead3";
+    };
+    amt.addEventListener("input", upd);
+    m.querySelector("#as-back").addEventListener("click", () => m.remove());
+    go.addEventListener("click", () => {
+      if (go.disabled) return;
+      const nm = m.querySelector("#as-name");
+      const a = String(amt.value).replace(/,/g, "");
+      m.remove();
+      o.onContinue(nm ? nm.value.trim() : o.name || "", a);
+    });
+    setTimeout(() => amt.focus(), 50);
+  };
 
   window.createTopSection = function (opts) {
     const uid = "ts" + Math.random().toString(36).slice(2, 8);

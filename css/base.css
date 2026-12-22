@@ -582,3 +582,5 @@ html, body { background: #f5f6f8; }
 
 .ts-amount::placeholder{color:#c5c7cc;font-weight:500;}
 .ts-tabs::-webkit-scrollbar{display:none;}
+
+.ph-light::placeholder{color:#c9cbd1;font-weight:400;}
