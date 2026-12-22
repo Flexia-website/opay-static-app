@@ -1,4 +1,4 @@
-const CACHE_NAME = "opay-offline-v5-202612221230";
+const CACHE_NAME = "opay-offline-v6-202612221300";
 const CORE_ASSETS = [
   "./",
   "./index.html",

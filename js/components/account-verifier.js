@@ -15,30 +15,18 @@ const MOCK_ACCOUNTS = {
   "035-8888888888": { name: "FATIMA AHMED", bank_code: "035", bank: "Wema Bank" }
 };
 
-function verifyAccountNumber(accountNumber, bankCode) {
-  return new Promise((resolve, reject) => {
-    // Simulate API delay
-    setTimeout(() => {
-      const key = `${bankCode}-${accountNumber}`;
-      const account = MOCK_ACCOUNTS[key];
+// Real account name lookup through the backend worker (see worker/verify-account.js).
+// Set this to your deployed worker URL.
+const VERIFY_API_URL = "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev";
 
-      if (account) {
-        resolve({
-          success: true,
-          account_name: account.name,
-          account_number: accountNumber,
-          bank: account.bank,
-          bank_code: bankCode
-        });
-      } else {
-        reject({
-          success: false,
-          error: "Account not found or invalid",
-          message: "Please verify the account number and bank"
-        });
-      }
-    }, 800);
-  });
+function verifyAccountNumber(accountNumber, bankCode) {
+  const qs = new URLSearchParams({ account_number: accountNumber, bank_code: bankCode });
+  return fetch(`${VERIFY_API_URL}?${qs}`)
+    .then(async (res) => {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw { success: false, error: data.error || "Account not found" };
+      return data;
+    });
 }
 
 // Show account verification modal
