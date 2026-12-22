@@ -213,6 +213,7 @@ function renderToBankPage(container) {
       type: `Transfer to ${name}`,
       amount: `-₦${formatMoney(amt)}`,
       status: 'Successful',
+      recipient: `${name}<br/>${bank} | ${account}`,
       icon: 'building-2'
     });
     Stores.balance.set(s => ({ balance: s.balance - parseFloat(amt) }));

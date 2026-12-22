@@ -138,13 +138,22 @@ const transactionStore = createStore("opay-transactions", {
     },
   ],
 });
-transactionStore.addTransaction = (transaction) =>
-  transactionStore.set((s) => ({
+transactionStore.addTransaction = (transaction) => {
+  const now = new Date();
+  return transactionStore.set((s) => ({
     transactions: [
-      { id: Date.now().toString(), date: new Date().toLocaleString(), ...transaction },
+      {
+        id: Date.now().toString() + Math.floor(Math.random() * 100),
+        ts: now.getTime(),
+        date: window.fmtTxnDate ? window.fmtTxnDate(now) : now.toLocaleString(),
+        txNo: window.genTxNo ? window.genTxNo(now) : "",
+        sessionId: window.genSessionId ? window.genSessionId(now) : "",
+        ...transaction,
+      },
       ...s.transactions,
     ],
   }));
+};
 transactionStore.addCreditAlert = (senderName, amount) =>
   transactionStore.set((s) => ({
     transactions: [
@@ -152,7 +161,8 @@ transactionStore.addCreditAlert = (senderName, amount) =>
         id: Date.now().toString(),
         type: `Transfer from ${senderName}`,
         amount: `+₦${amount.toLocaleString()}`,
-        date: new Date().toLocaleString(),
+        ts: Date.now(),
+        date: window.fmtTxnDate ? window.fmtTxnDate(new Date()) : new Date().toLocaleString(),
         status: "Successful",
         icon: "credit-card",
       },
