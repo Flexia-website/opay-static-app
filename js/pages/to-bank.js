@@ -5,6 +5,42 @@ function renderToBankPage(container) {
   let accountName = "";
   let amount = "";
   let verifiedAccount = null;
+  let verify = { status: "idle", name: "", forKey: "" }; // automatic name lookup state
+
+  // Runs automatically once 10 digits and a bank are both present.
+  function runAutoVerify() {
+    const key = `${selectedBankCode}-${accountNumber}`;
+    if (!(accountNumber.length === 10 && selectedBankCode)) {
+      verify = { status: "idle", name: "", forKey: "" };
+      return;
+    }
+    if (verify.forKey === key && verify.status !== "fail") return; // already checked or in progress
+    verify = { status: "loading", name: "", forKey: key };
+    render();
+    verifyAccountNumber(accountNumber, selectedBankCode)
+      .then((res) => {
+        if (verify.forKey !== key) return; // user changed input meanwhile
+        verify = { status: "ok", name: res.account_name, forKey: key };
+        accountName = res.account_name;
+        render();
+      })
+      .catch(() => {
+        if (verify.forKey !== key) return;
+        verify = { status: "fail", name: "", forKey: key };
+        accountName = "";
+        render();
+      });
+  }
+
+  const verifyRow = () => {
+    if (verify.status === "idle") return "";
+    const base = "margin:0 0 4px;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:500;";
+    if (verify.status === "loading")
+      return `<div id="verify-status" style="${base}background:#f3f4f6;color:#6b7280;">Verifying account name…</div>`;
+    if (verify.status === "ok")
+      return `<div id="verify-status" style="${base}background:#e6f6ee;color:#067647;">✓ ${verify.name}</div>`;
+    return `<div id="verify-status" style="${base}background:#fee2e2;color:#b91c1c;">Account not found. Check the number and bank.</div>`;
+  };
 
   const carousel = createAdCarousel({ set: "bank", start: 2 });
   // Recent recipients come from real completed transfers, never hardcoded.
@@ -35,7 +71,7 @@ function renderToBankPage(container) {
   function render() {
     const { primaryColor } = Stores.customization.get();
     RECENTS = getRecents();
-    const ready = /^\d{10}$/.test(accountNumber.replace(/\s/g, "")) && !!selectedBank;
+    const ready = /^\d{10}$/.test(accountNumber.replace(/\s/g, "")) && !!selectedBank && verify.status === "ok";
 
     container.innerHTML = `
     <div style="min-height:100vh;background:#f5f6f8;padding-bottom:24px;">
@@ -52,6 +88,7 @@ function renderToBankPage(container) {
           <div style="height:66px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;margin-top:1px;">
             <input id="account-input" class="ph-light" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="Enter 10 digits Account Number" value="${accountNumber}" style="width:100%;border:none;outline:none;background:transparent;font-size:17px;font-family:inherit;color:#111;" />
           </div>
+          ${verifyRow()}
           <div id="bank-select" style="height:66px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
             <span style="font-size:17px;color:${selectedBank ? "#111" : "#c9cbd1"};">${selectedBank || "Select Bank"}</span>${chevR}
           </div>
@@ -94,8 +131,10 @@ function renderToBankPage(container) {
       accountNumber = acct.value.replace(/\D/g, "");
       acct.value = accountNumber;
       verifiedAccount = null;
-      const ok = accountNumber.length === 10 && !!selectedBank;
+      const ok = accountNumber.length === 10 && !!selectedBank && verify.status === "ok";
       nextBtn.style.background = ok ? primaryColor : "#b3ead3";
+      if (accountNumber.length === 10) runAutoVerify();
+      else { verify = { status: "idle", name: "", forKey: "" }; accountName = ""; }
     });
 
     container.querySelector("#bank-select").addEventListener("click", () => {
@@ -103,7 +142,9 @@ function renderToBankPage(container) {
         selectedBank = bank;
         const bankData = NIGERIAN_BANKS.find((b) => b.name === bank);
         selectedBankCode = bankData ? bankData.code : "";
+        verify = { status: "idle", name: "", forKey: "" };
         render();
+        runAutoVerify();
       });
     });
 
@@ -115,18 +156,21 @@ function renderToBankPage(container) {
         accountName = r.name;
         const match = NIGERIAN_BANKS.find((b) => r.bank.toLowerCase().includes(b.name.toLowerCase()) || b.name.toLowerCase().includes(r.bank.toLowerCase().split(" ")[0]));
         if (match) { selectedBank = match.name; selectedBankCode = match.code; }
+        verify = { status: "idle", name: "", forKey: "" };
         render();
+        runAutoVerify();
       })
     );
 
     nextBtn.addEventListener("click", () => {
       if (!(accountNumber.length === 10 && selectedBank)) return;
+      if (verify.status !== "ok") { runAutoVerify(); return; }
       showAmountStep({
         title: "Transfer to Bank Account",
         heading: selectedBank,
         sub: accountNumber,
         askName: true,
-        name: accountName,
+        name: verify.name || accountName,
         onContinue: (name, amt) => {
           accountName = name || "Recipient";
           amount = amt;
