@@ -136,12 +136,12 @@ function renderAirtimePage(container) {
             Stores.balance.set({ balance: Stores.balance.get().balance - remainingAmount });
             Stores.cashback.addCashback(cashbackEarned);
 
-            const transId = "25" + Math.floor(Math.random() * 1e18).toString().padStart(20, "0");
             const now = new Date();
             const formattedDate = `${now.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} ${now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })}`;
 
-            Stores.transaction.addTransaction({ type: "Airtime Purchase", amount: `-₦${formatMoney(amount)}`, status: "Successful", icon: "phone" });
-            Stores.transaction.addTransaction({ type: "Cashback from Airtime", amount: `+₦${formatMoney(cashbackEarned.toFixed(2))}`, status: "Successful", icon: "gift" });
+            const rec = Stores.transaction.addTransaction({ type: "Airtime", amount: `-₦${formatMoney(amount)}`, status: "Successful", network: selectedNetwork, phone: phoneNumber, icon: "phone" });
+            const transId = rec.txNo;
+            Stores.transaction.addTransaction({ type: "Bonus from Airtime Purchase", amount: `+₦${formatMoney(cashbackEarned.toFixed(2))}`, status: "Successful", icon: "gift" });
             if (cashbackToUse > 0) {
               Stores.transaction.addTransaction({ type: "Cashback Used", amount: `-₦${formatMoney(cashbackToUse.toFixed(2))}`, status: "Successful", icon: "gift" });
             }
@@ -152,8 +152,9 @@ function renderAirtimePage(container) {
             showTransactionReceipt({
               amount: `₦${formatMoney(amount)}`,
               success: true,
-              date: formattedDate,
+              date: window.fmtTxnDate(new Date(rec.ts), true),
               details: [
+                { label: "Network", value: networkName },
                 { label: "Recipient Mobile", value: phoneNumber },
                 { label: "Transaction Type", value: "Airtime" },
                 { label: "Transaction No.", value: transId },
@@ -161,7 +162,7 @@ function renderAirtimePage(container) {
                 ...(cashbackToUse > 0 ? [{ label: "Cashback Used", value: `₦${formatMoney(cashbackToUse.toFixed(2))}` }] : []),
                 { label: "Cashback Earned", value: `+₦${formatMoney(cashbackEarned.toFixed(2))}` },
               ],
-              title: networkName,
+              title: "Airtime",
               footerText:
                 "Enjoy a better life with OPay. Get free transfers, withdrawals, bill payments, instant loans, and good annual interest on your savings. OPay is licensed by the Central Bank of Nigeria and insured by the NDIC.",
               onClose: () => {

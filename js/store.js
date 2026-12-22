@@ -118,24 +118,59 @@ safeboxStore.updateSafeboxBalance = (amount) =>
   safeboxStore.set((s) => ({ safeboxBalance: s.safeboxBalance + amount }));
 
 // ---- Transaction store ----
-const transactionStore = createStore("opay-transactions", {
-  transactions: [],
-});
+const transactionStore = createStore("opay-transactions", { transactions: [] });
+// Remove the old demo entries that used to be pre-filled
+(function () {
+  const s = transactionStore.get();
+  const kept = (s.transactions || []).filter((t) => !((t.id === "1" || t.id === "2") && !t.ts && /Feb 14th/.test(t.date || "")));
+  if (kept.length !== (s.transactions || []).length) transactionStore.set({ transactions: kept });
+})();
 transactionStore.addTransaction = (transaction) => {
   const now = new Date();
-  return transactionStore.set((s) => ({
-    transactions: [
-      {
-        id: Date.now().toString() + Math.floor(Math.random() * 100),
-        ts: now.getTime(),
-        date: window.fmtTxnDate ? window.fmtTxnDate(now) : now.toLocaleString(),
-        txNo: window.genTxNo ? window.genTxNo(now) : "",
-        sessionId: window.genSessionId ? window.genSessionId(now) : "",
-        ...transaction,
-      },
-      ...s.transactions,
-    ],
-  }));
+  const rec = {
+    id: Date.now().toString() + Math.floor(Math.random() * 100),
+    ts: now.getTime(),
+    date: window.fmtTxnDate ? window.fmtTxnDate(now) : now.toLocaleString(),
+    txNo: window.genTxNo ? window.genTxNo(now) : "",
+    sessionId: window.genSessionId ? window.genSessionId(now) : "",
+    paymentMethod: "OWealth",
+    ...transaction,
+  };
+  transactionStore.set((s) => ({ transactions: [rec, ...s.transactions] }));
+  return rec;
+};
+// Daily OWealth interest, credited for each full day since the app last checked (max 7 days back)
+transactionStore.accrueInterest = () => {
+  try {
+    const K = "opay-interest-last";
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const last = localStorage.getItem(K);
+    if (!last) { localStorage.setItem(K, String(today.getTime())); return; }
+    const days = Math.min(7, Math.floor((today.getTime() - Number(last)) / 86400000));
+    if (days <= 0) return;
+    const bal = window.Stores.balance.get().balance;
+    const daily = Math.round(((bal * 0.15) / 365) * 100) / 100; // 15% p.a. OWealth rate
+    const adds = [];
+    if (daily > 0) {
+      for (let i = 0; i < days; i++) {
+        const when = new Date(today.getTime() - i * 86400000);
+        when.setHours(2, 30, 10 + Math.floor(Math.random() * 40));
+        adds.push({
+          id: when.getTime().toString() + i,
+          ts: when.getTime(),
+          date: window.fmtTxnDate ? window.fmtTxnDate(when) : when.toLocaleString(),
+          txNo: window.genTxNo ? window.genTxNo(when) : "",
+          sessionId: "",
+          type: "OWealth Interest Earned",
+          amount: `+₦${daily.toFixed(2)}`,
+          status: "Successful",
+          icon: "percent",
+        });
+      }
+    }
+    localStorage.setItem(K, String(today.getTime()));
+    if (adds.length) transactionStore.set((s) => ({ transactions: [...adds, ...s.transactions] }));
+  } catch (e) {}
 };
 transactionStore.addCreditAlert = (senderName, amount) =>
   transactionStore.set((s) => ({

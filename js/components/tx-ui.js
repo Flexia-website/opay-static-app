@@ -66,15 +66,28 @@
   };
   window.TX_ICON = ICON;
 
-  function bankBadge(name, size) {
-    const n = String(name || "").toLowerCase();
-    const k = n.includes("firstmonie") || n.includes("fbn") ? "fbn" : n.includes("first bank") ? "first" : "";
-    if (k === "fbn")
-      return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:#0b2150;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;"><span style="width:${size * 0.36}px;height:${size * 0.3}px;background:#e0b020;border-radius:2px;"></span><span style="font-size:${Math.max(4, size * 0.14)}px;color:#fff;font-weight:700;margin-top:2px;">FBNMobile</span></div>`;
-    if (k === "first")
-      return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:#0b2150;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="font-size:${size * 0.5}px;line-height:1;">🐘</span></div>`;
-    return circle("#e3f6ee", svg(size * 0.55, `<g stroke="${G}" stroke-width="2"><path d="M3 10l9-6 9 6"/><line x1="5" y1="10" x2="5" y2="18"/><line x1="10" y1="10" x2="10" y2="18"/><line x1="14" y1="10" x2="14" y2="18"/><line x1="19" y1="10" x2="19" y2="18"/><line x1="3" y1="20" x2="21" y2="20"/></g>`), size);
+  // ---- Real bank logos (from the bank list) with the OPay logo for OPay accounts ----
+  const normBank = (x) => String(x || "").toLowerCase().replace(/\(.*?\)/g, "").replace(/\b(bank|plc|nigeria|of|ltd|limited|mfb|digital|services)\b/g, "").replace(/[^a-z0-9]/g, "");
+  function findBank(name) {
+    const n = normBank(name);
+    if (!n) return null;
+    const list = window.NIGERIAN_BANKS || [];
+    return list.find((b) => normBank(b.name) === n) || list.find((b) => { const bn = normBank(b.name); return bn.length >= 4 && n.length >= 4 && (bn.includes(n) || n.includes(bn)); }) || null;
   }
+  function bankLogoHTML(name, size) {
+    const n = String(name || "").toLowerCase().trim();
+    let src = null;
+    if (/^opay|paycom/.test(n)) src = "./assets/opay-logo.png";
+    else {
+      const b = findBank(name) || (/firstmonie|fbn/.test(n) ? findBank("First Bank of Nigeria") : null);
+      if (b) src = b.logo;
+    }
+    const fb = circle("#e3f6ee", svg(size * 0.55, `<g stroke="${G}" stroke-width="2"><path d="M3 10l9-6 9 6"/><line x1="5" y1="10" x2="5" y2="18"/><line x1="10" y1="10" x2="10" y2="18"/><line x1="14" y1="10" x2="14" y2="18"/><line x1="19" y1="10" x2="19" y2="18"/><line x1="3" y1="20" x2="21" y2="20"/></g>`), size);
+    if (!src) return fb;
+    return `<div style="position:relative;width:${size}px;height:${size}px;border-radius:50%;background:#fff;border:1px solid #eee;box-sizing:border-box;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;"><img src="${src}" alt="" style="width:100%;height:100%;object-fit:contain;padding:${Math.round(size * 0.1)}px;box-sizing:border-box;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div style="display:none;position:absolute;inset:0;align-items:center;justify-content:center;">${fb}</div></div>`;
+  }
+  window.bankLogoHTML = bankLogoHTML;
+  const bankBadge = bankLogoHTML;
 
   function kindOf(type) {
     const t = String(type || "");
@@ -105,9 +118,11 @@
       case "withdraw": return circle("#e3f6ee", ICON.out(s), size);
       case "betting": return circle("#e3f6ee", ICON.ball(s), size);
       case "tv": return circle("#e3f6ee", ICON.tv(s), size);
-      case "transfer":
-        if (typeof t === "object" && t.recipient && /\|/.test(t.recipient)) return bankBadge(t.recipient.split("|")[0].split("<br/>").pop(), size);
+      case "transfer": {
+        const bn = typeof t === "object" ? t.bank || (t.recipient && /\|/.test(t.recipient) ? t.recipient.split("|")[0].split("<br/>").pop().trim() : "") : "";
+        if (bn) return bankLogoHTML(bn, size);
         return circle("#e6e6e8", ICON.person(Math.round(size * 0.7)), size);
+      }
       default: return circle("#e3f6ee", `<span style="color:${G};display:flex;">${Icon((typeof t === "object" && t.icon) || "user", { size: s })}</span>`, size);
     }
   };
@@ -205,7 +220,9 @@
       onClose: null,
     };
     const mmdd = (x) => `${p2(x.getMonth() + 1)}-${p2(x.getDate())} ${hms(x)}`;
-    const recip = t.recipient || String(t.type).replace(/^transfer to\s*/i, "");
+    const pm = t.paymentMethod || "OWealth";
+    const netName = (window.NETWORKS && (window.NETWORKS.find((n) => n.id === t.network) || {}).name) || "";
+    const recip = t.recipient || (t.bank && t.recipientAccount ? `${t.recipientName || ""}<br/>${t.bank} | ${t.recipientAccount}` : t.recipientName || String(t.type).replace(/^transfer to\s*/i, ""));
 
     if (k === "transfer") {
       cfg.timeline = [mmdd(d), mmdd(d), mmdd(new Date(d.getTime() + 14000))];
@@ -230,8 +247,17 @@
     } else if (k === "credit") {
       cfg.rows = [{ label: "Credited to", value: "OWealth", chevron: true }, ...base];
       cfg.bar = true;
+    } else if (k === "telco") {
+      cfg.rows = [
+        ...(netName ? [{ label: "Network", value: netName }] : []),
+        ...(t.phone ? [{ label: "Recipient Mobile", value: t.phone }] : []),
+        ...(t.plan ? [{ label: "Data Plan", value: t.plan }] : []),
+        { label: "Payment Method", value: pm, chevron: true },
+        ...base,
+      ];
+      cfg.bar = true;
     } else {
-      cfg.rows = [{ label: "Payment Method", value: "OWealth", chevron: true }, ...base];
+      cfg.rows = [{ label: "Payment Method", value: pm, chevron: true }, ...base];
       cfg.bar = true;
     }
     cfg.positive = positive && (k === "interest" || k === "bonus" || k === "credit");
@@ -269,7 +295,7 @@
     if (tracker) {
       icon = a.recipientIcon
         ? `<div style="width:41px;height:41px;border-radius:50%;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid #eee;"><img src="${a.recipientIcon}" style="width:100%;height:100%;object-fit:contain;padding:3px;" onerror="this.style.display='none'"/></div>`
-        : txIconHTML({ type: title, recipient: (rows.find((r) => r.label === "Recipient Details") || {}).value }, 41, "details");
+        : txIconHTML({ type: title, bank: (a.details || []).some((x) => /OPay Transfer/.test(String(x.value))) ? "OPay" : "", recipient: (rows.find((r) => r.label === "Recipient Details") || {}).value }, 41, "details");
     } else icon = txIconHTML({ type: title }, 41, "details");
     const mmdd = (x) => `${p2(x.getMonth() + 1)}-${p2(x.getDate())} ${hms(x)}`;
     window.showTransactionDetails({
@@ -286,6 +312,15 @@
     });
   };
 
+  function senderDetails() {
+    try {
+      const b = Stores.balance.get();
+      const acct = String(b.accountNumber || "");
+      const masked = acct.length >= 10 ? acct.slice(-10, -7) + "****" + acct.slice(-3) : acct;
+      return `${String(b.accountName || "").toUpperCase()}<br/>OPay | ${masked}`;
+    } catch (e) { return ""; }
+  }
+
   // ---- Share Receipt (ticket) ----
   window.txShowShare = function (a) {
     const ok = a.success !== false;
@@ -295,7 +330,7 @@
     rows = rows.filter((r) => !/^(Payment Method|Transaction Date)$/.test(r.label));
     if (rows.some((r) => r.label === "Recipient Details") && !rows.some((r) => r.label === "Sender Details")) {
       const i = rows.findIndex((r) => r.label === "Recipient Details");
-      rows.splice(i + 1, 0, { label: "Sender Details", value: "CLINTON EJIOFOR-BENJAMIN<br/>OPay | 816****049" });
+      rows.splice(i + 1, 0, { label: "Sender Details", value: senderDetails() });
     }
     const ov = document.createElement("div");
     ov.className = "overlay";

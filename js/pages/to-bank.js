@@ -58,6 +58,11 @@ function renderToBankPage(container) {
       .map((t) => t.recipientMeta);
   };
   let RECENTS = getRecents();
+  const freeTransfersLeft = () => {
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const used = Stores.transaction.get().transactions.filter((t) => t.recipientMeta && (t.ts || 0) >= start.getTime()).length;
+    return Math.max(0, 3 - used);
+  };
   // Real bank logo from the bank database; falls back to the bank's initial.
   const bankBadge = (bankName) => {
     const b = (window.NIGERIAN_BANKS || []).find((x) => x.name === bankName || (bankName && bankName.toLowerCase().includes(x.name.toLowerCase().split(" ")[0])));
@@ -80,7 +85,7 @@ function renderToBankPage(container) {
         ${carousel.html("")}
         <div style="margin-top:13px;height:49px;border-radius:10px;background:#eeeafd;display:flex;align-items:center;padding:0 17px;gap:9px;color:#7c5cf0;">
           <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7c5cf0"/><path d="M13.5 4L7 13h4.5L10.5 20 17 11h-4.5z" fill="#fff"/></svg>
-          <span style="font-size:15.5px;font-weight:500;">Free transfers for the day: <b style="font-size:21px;font-weight:700;">3</b></span>
+          <span style="font-size:15.5px;font-weight:500;">Free transfers for the day: <b style="font-size:21px;font-weight:700;">${freeTransfersLeft()}</b></span>
         </div>
 
         <div style="margin-top:13px;background:#fff;border-radius:14px;padding:18px 16.5px 20px;">
@@ -108,13 +113,13 @@ function renderToBankPage(container) {
             <span style="margin-left:36px;font-size:15px;font-weight:600;color:#222;">Favourites</span>
             <svg style="margin-left:auto;margin-right:2px;" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${primaryColor}" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
           </div>
-          ${RECENTS.map((r, k) => `
+          ${RECENTS.length === 0 ? `<div style="padding:28px 0;text-align:center;color:#9aa0a6;font-size:14px;">No recent transfers yet</div>` : RECENTS.map((r, k) => `
           <div data-recent="${k}" style="display:flex;align-items:center;gap:8px;margin:0 15px 0 21px;padding:17px 5px 13px 0;${k < RECENTS.length - 1 ? "border-bottom:1px solid #eee;" : ""}cursor:pointer;">
             <div style="flex:1;min-width:0;">
               <div style="font-size:15.5px;font-weight:500;color:#222;line-height:20px;">${r.name}</div>
               <div style="font-size:15px;color:#8c9097;line-height:20px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.number} ${r.bank}</div>
             </div>
-            ${bankBadge(r.bank)}
+            ${bankLogoHTML(r.bank, 33)}
           </div>`).join("")}
         </div>
       </div>
@@ -265,30 +270,33 @@ function renderToBankPage(container) {
 
 
   function showBankTransactionSuccess(account, bank, name, amt) {
-    const txId = Date.now().toString().slice(-12);
-    const sessionId = 'sess_' + Math.random().toString(36).substr(2, 9).toUpperCase();
     const bankData = NIGERIAN_BANKS.find(b => b.name === bank);
     const bankLogo = bankData ? bankData.logo : null;
     
-    Stores.transaction.addTransaction({
+    const rec = Stores.transaction.addTransaction({
       type: `Transfer to ${name}`,
       amount: `-₦${formatMoney(amt)}`,
       status: 'Successful',
+      bank,
+      recipientAccount: account,
+      recipientName: name,
       recipient: `${name}<br/>${bank} | ${account}`,
       recipientMeta: { name, number: account, account, bank },
       icon: 'building-2'
     });
+    const txId = rec.txNo;
+    const sessionId = rec.sessionId;
     Stores.balance.set(s => ({ balance: s.balance - parseFloat(amt) }));
     showTransactionReceipt({
-      title: `${bank}`,
+      title: `Transfer to ${name}`,
       amount: `-₦${formatMoney(amt)}`,
       success: true,
-      date: new Date().toLocaleString(),
+      date: fmtTxnDate(new Date(rec.ts), true),
       details: [
         { label: 'Recipient Details', value: `${name}<br/>${bank} | ${account}` },
         { label: 'Transaction No.', value: txId },
         { label: 'Payment Method', value: 'OWealth' },
-        { label: 'Transaction Date', value: new Date().toLocaleString() },
+        { label: 'Transaction Date', value: fmtTxnDate(new Date(rec.ts), true) },
         { label: 'Session ID', value: sessionId }
       ],
       variant: 'tracker',

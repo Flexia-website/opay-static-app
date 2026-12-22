@@ -2,13 +2,16 @@ function renderToOpayPage(container) {
   let recipientInput = "";
 
   const carousel = createAdCarousel({ set: "opay", start: 0 });
-  const RECENTS = [
-    { name: "CONSTANTINE EJIOFOR BENJAMIN", number: "805 104 7303", verified: false },
-    { name: "IHECHUKWU EMMANUEL NWAKA", number: "705 445 6128", verified: true },
-    { name: "CHIGAEMEZU PROMISE IZIOGO", number: "813 094 6633", verified: false },
-  ];
-  const person = `<svg width="41" height="41" viewBox="0 0 40 40" style="flex-shrink:0;display:block;"><circle cx="20" cy="20" r="20" fill="#e6e6e8"/><circle cx="20" cy="15" r="6" fill="#fff"/><path d="M8 33c0-6 5-9.5 12-9.5S32 27 32 33c-3 3-7 4.5-12 4.5S11 36 8 33z" fill="#fff"/></svg>`;
-  const seal = `<svg width="41" height="41" viewBox="0 0 40 40" style="flex-shrink:0;display:block;"><path d="M20 2l4.2 2.6 4.9-.4 2.2 4.4 4.4 2.2-.4 4.9L38 20l-2.7 4.3.4 4.9-4.4 2.2-2.2 4.4-4.9-.4L20 38l-4.2-2.6-4.9.4-2.2-4.4-4.4-2.2.4-4.9L2 20l2.7-4.3-.4-4.9 4.4-2.2 2.2-4.4 4.9.4z" fill="#0a0ad6"/><polyline points="12.5,20.5 18,26 28,14.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  // Recent recipients come from the user's own OPay transfers
+  const getRecents = () => {
+    const seen = new Set();
+    return Stores.transaction.get().transactions
+      .filter((t) => t.bank === "OPay" && t.recipientAccount)
+      .filter((t) => { if (seen.has(t.recipientAccount)) return false; seen.add(t.recipientAccount); return true; })
+      .sort((x, y) => (y.ts || 0) - (x.ts || 0))
+      .slice(0, 5)
+      .map((t) => ({ name: String(t.recipientName || "").toUpperCase(), number: t.recipientAccount }));
+  };
 
   function openAmount(recipient, name) {
     showAmountStep({
@@ -23,6 +26,7 @@ function renderToOpayPage(container) {
 
   function render() {
     const { primaryColor } = Stores.customization.get();
+    const RECENTS = getRecents();
     container.innerHTML = `
     <div style="min-height:100vh;background:#f5f6f8;padding-bottom:24px;">
       ${opayHeader("Transfer to OPay Account", "#222")}
@@ -50,17 +54,15 @@ function renderToOpayPage(container) {
             <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;font-size:18px;font-weight:700;color:${primaryColor};">Recents<span style="position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);width:21px;height:3px;border-radius:2px;background:${primaryColor};"></span></div>
             <div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:#222;">Favourites</div>
           </div>
-          ${RECENTS.map((r, k) => `
+          ${RECENTS.length === 0 ? `<div style="padding:28px 0;text-align:center;color:#9aa0a6;font-size:14px;">No recent transfers yet</div>` : RECENTS.map((r, k) => `
           <div data-recent="${k}" style="display:flex;align-items:center;gap:17px;padding:0 0 0 16.5px;cursor:pointer;">
-            ${r.verified ? seal : person}
-            <div style="flex:1;min-width:0;padding:17px 15px 0 0;border-bottom:1px solid #eee;margin-bottom:0;">
-              <div style="font-size:16.5px;font-weight:400;color:#222;line-height:20px;">${r.name}</div>
+            ${bankLogoHTML("OPay", 41)}
+            <div style="flex:1;min-width:0;padding:17px 15px 0 0;border-bottom:1px solid #eee;">
+              <div style="font-size:16.5px;font-weight:400;color:#222;line-height:20px;">${r.name || r.number}</div>
               <div style="font-size:15px;color:#9aa0a6;line-height:20px;margin-top:4px;padding-bottom:1px;">${r.number}</div>
             </div>
           </div>`).join("")}
-          <div style="text-align:center;padding:14px 0 13px;">
-            <span style="display:inline-block;height:21.5px;line-height:21.5px;padding:0 14px;border-radius:9999px;background:#f0f0f2;color:#8c9097;font-size:15px;">View All &gt;</span>
-          </div>
+          <div style="height:12px;"></div>
         </div>
       </div>
     </div>`;
@@ -162,26 +164,30 @@ function renderToOpayPage(container) {
 
 
   function showTransactionSuccess(recipient, name, amt) {
-    const txId = Date.now().toString().slice(-12);
-    const sessionId = 'sess_' + Math.random().toString(36).substr(2, 9).toUpperCase();
-    Stores.transaction.addTransaction({
+    const rec = Stores.transaction.addTransaction({
       type: `Transfer to ${name || recipient}`,
       amount: `-₦${formatMoney(amt)}`,
       status: 'Successful',
+      bank: 'OPay',
+      recipientAccount: recipient,
+      recipientName: name || recipient,
+      recipient: name || recipient,
       icon: 'send'
     });
+    const txId = rec.txNo;
+    const sessionId = rec.sessionId;
     Stores.balance.set(s => ({ balance: s.balance - parseFloat(amt) }));
     showTransactionReceipt({
       title: `Transfer to ${name || recipient}`,
       amount: `-₦${formatMoney(amt)}`,
       success: true,
-      date: new Date().toLocaleString(),
+      date: fmtTxnDate(new Date(rec.ts), true),
       details: [
         { label: 'Recipient Details', value: name || recipient },
         { label: 'Transaction No.', value: txId },
         { label: 'Transaction Type', value: 'OPay Transfer' },
         { label: 'Payment Method', value: 'OWealth' },
-        { label: 'Transaction Date', value: new Date().toLocaleString() },
+        { label: 'Transaction Date', value: fmtTxnDate(new Date(rec.ts), true) },
         { label: 'Session ID', value: sessionId }
       ],
       variant: 'tracker',

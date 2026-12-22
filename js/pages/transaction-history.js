@@ -11,6 +11,7 @@ function renderTransactionHistoryPage(container) {
   const tri = (c) => `<span style="display:inline-block;width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:6px solid ${c};"></span>`;
 
   function render() {
+    Stores.transaction.accrueInterest();
     const { primaryColor } = Stores.customization.get();
     const { transactions: all } = Stores.transaction.get();
     const transactions = all

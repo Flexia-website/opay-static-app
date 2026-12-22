@@ -241,24 +241,27 @@ function renderDataPage(container) {
           recipientLabel: phoneNumber,
           onConfirm: () => {
         const cashbackEarned = plan.price * 0.005;
-        const transId = Date.now().toString().slice(-12);
         window.RecentNumbers.add(phoneNumber, selectedNetwork);
         if (cashbackToUse > 0) Stores.cashback.useCashback(cashbackToUse);
         Stores.balance.set({ balance: Stores.balance.get().balance - remainingAmount });
         Stores.cashback.addCashback(cashbackEarned);
 
-        Stores.transaction.addTransaction({
-          type: `${selectedNetwork.toUpperCase()} Data`,
+        const rec = Stores.transaction.addTransaction({
+          type: "Mobile data",
           amount: `-₦${plan.price.toLocaleString()}`,
           status: "Successful",
+          network: selectedNetwork,
+          phone: phoneNumber,
+          plan: plan.size,
           icon: "smartphone",
         });
+        const transId = rec.txNo;
         
         showTransactionReceipt({
-          title: selectedNetwork.toUpperCase(),
+          title: "Mobile data",
           amount: `-₦${formatMoney(plan.price)}`,
           success: true,
-          date: new Date().toLocaleString(),
+          date: window.fmtTxnDate(new Date(rec.ts), true),
           details: [
             { label: "Recipient Mobile", value: phoneNumber },
             { label: "Transaction Type", value: "Data" },
@@ -272,7 +275,7 @@ function renderDataPage(container) {
           onClose: () => navigate("/dashboard")
         });
         
-        Stores.transaction.addTransaction({ type: "Data Cashback", amount: `+₦${formatMoney(cashbackEarned.toFixed(2))}`, status: "Successful", icon: "wifi" });
+        Stores.transaction.addTransaction({ type: "Bonus from Data Purchase", amount: `+₦${formatMoney(cashbackEarned.toFixed(2))}`, status: "Successful", icon: "wifi" });
         if (cashbackToUse > 0) {
           Stores.transaction.addTransaction({ type: "Cashback Used", amount: `-₦${formatMoney(cashbackToUse.toFixed(2))}`, status: "Successful", icon: "gift" });
         }
