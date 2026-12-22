@@ -10,9 +10,14 @@ function renderDataPage(container) {
   const networkDataPlans = {
     mtn: {
       hot: [
-        { id: "mtn_hot_1", size: "500MB", validity: "1 Day", price: 124, description: "Super Fast" },
-        { id: "mtn_hot_2", size: "1GB", validity: "3 Days", price: 235, description: "" },
-        { id: "mtn_hot_3", size: "2GB", validity: "7 Days", price: 425, description: "" },
+        { id: "mtn_hot_1", size: "1GB", validity: "1 Day", price: 500, cashback: 10, description: "1GB+1.5mins" },
+        { id: "mtn_hot_2", size: "2.5GB", validity: "1 Day", price: 750, cashback: 15, description: "" },
+        { id: "mtn_hot_3", size: "500MB", validity: "1 Day", price: 350, cashback: 7, description: "" },
+        { id: "mtn_hot_4", size: "2.5GB", validity: "2 Days", price: 900, cashback: 18, description: "" },
+        { id: "mtn_hot_5", size: "500M", validity: "7 Days", price: 500, cashback: 10, description: "" },
+        { id: "mtn_hot_6", size: "1GB", validity: "7 Days", price: 800, cashback: 16, description: "" },
+        { id: "mtn_hot_7", size: "3.5GB", validity: "7 Days", price: 1500, cashback: 30, description: "" },
+        { id: "mtn_hot_8", size: "7GB", validity: "30 Days", price: 3500, cashback: 35, description: "Extra Night ..." },
       ],
       night: [
         { id: "mtn_night_1", size: "1GB", validity: "11PM-6AM", price: 164, description: "" },
@@ -117,240 +122,90 @@ function renderDataPage(container) {
   let activeTab = "hot";
   let selectedPlan = "";
   let useCashbackForPayment = false;
-  let showNumberHistory = false;
-  let adIndex = 0;
-  let stopAdTimer = null;
-
-  function networkLogo(net, size) {
-    const { networkImages } = Stores.customization.get();
-    const img = networkImages[net.id];
-    if (img) {
-      return `<img src="${img}" alt="${net.name}" style="width:${size}px;height:${size}px;border-radius:9999px;object-fit:cover;" />`;
-    }
-    return `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${net.color};color:${net.textColor};display:flex;align-items:center;justify-content:center;font-size:${size * 0.32}px;font-weight:800;">${net.name.charAt(0)}</div>`;
-  }
 
   function getAvailablePlans(network, category) {
     const plans = networkDataPlans[network] || {};
     return plans[category] || [];
   }
 
+  const top = createTopSection({
+    container,
+    set: "data",
+    title: "Mobile Data",
+    getNetwork: () => selectedNetwork,
+    setNetwork: (id) => { selectedNetwork = id; selectedPlan = ""; },
+    getPhone: () => phoneNumber,
+    setPhone: (v) => { phoneNumber = v; },
+    rerender: () => render(),
+  });
+
+  const gridIcons = (p) => `<div style="display:flex;align-items:center;gap:16px;">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="${p}"><rect x="0" y="0" width="5" height="5" rx="1.3"/><rect x="6.5" y="0" width="5" height="5" rx="1.3"/><rect x="13" y="0" width="5" height="5" rx="1.3"/><rect x="0" y="6.5" width="5" height="5" rx="1.3"/><rect x="6.5" y="6.5" width="5" height="5" rx="1.3"/><rect x="13" y="6.5" width="5" height="5" rx="1.3"/><rect x="0" y="13" width="5" height="5" rx="1.3"/><rect x="6.5" y="13" width="5" height="5" rx="1.3"/><rect x="13" y="13" width="5" height="5" rx="1.3"/></svg>
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="#d9dbe0"><rect x="0" y="0" width="8" height="8" rx="2"/><rect x="10" y="0" width="8" height="8" rx="2"/><rect x="0" y="10" width="8" height="8" rx="2"/><rect x="10" y="10" width="8" height="8" rx="2"/></svg></div>`;
+
   function render() {
     const { primaryColor } = Stores.customization.get();
-    const { totalCashback } = Stores.cashback.get();
-    const net = window.NETWORKS.find((n) => n.id === selectedNetwork);
     const category = tabToCategory[activeTab];
     const availablePlans = getAvailablePlans(selectedNetwork, category);
     const chosenPlan = availablePlans.find((p) => p.id === selectedPlan);
 
     container.innerHTML = `
-    <div style="min-height:100vh;background:#f9fafb;padding-bottom:2rem;">
-      <header style="background:white;padding:1rem;display:flex;align-items:center;justify-content:space-between;">
-        <div class="flex items-center" style="gap:0.75rem;">
-          <button data-nav-back style="background:none;border:none;color:#111827;">${Icon("chevron-left", { size: 22 })}</button>
-          <h1 style="font-size:1.125rem;font-weight:700;margin:0;">Mobile Data</h1>
+    <div style="min-height:100vh;background:#f5f6f8;padding-bottom:2rem;">
+      ${top.html()}
+      <div style="padding:0 16px;">
+        <div style="position:relative;height:50px;margin-top:16px;border-radius:12px 12px 0 0;background:linear-gradient(120deg,#22d3a5,#12b886);overflow:hidden;">
+          <div style="position:absolute;top:5px;left:0;right:0;text-align:center;color:#fff;font-size:11px;font-weight:500;">Top-up your Data anytime, anywhere</div>
+          <div style="position:absolute;left:20px;top:21px;color:#fff;font-weight:800;font-size:16px;">Simply Dial</div>
+          <div style="position:absolute;left:108px;top:22px;width:198px;height:34px;border-radius:10px;background:linear-gradient(90deg,#3b2fa6,#1b1464);text-align:center;line-height:26px;white-space:nowrap;"><b style="color:#fff;font-size:17px;font-weight:800;">*955*4*</b> <span style="color:#c4f5dc;font-size:14px;font-weight:700;">mobile no#</span></div>
+          <div style="position:absolute;right:8px;top:2px;color:#ffe14d;font-size:16px;">✸</div>
         </div>
-        <button id="history-btn" style="background:none;border:none;color:${primaryColor};font-weight:600;font-size:0.9375rem;">History</button>
-      </header>
-
-      <div style="background:white;padding-top:0.75rem;">
-        ${renderAdBanner(adIndex)}
-      </div>
-
-      <div style="background:white;padding:0 1rem 1rem;position:relative;">
-        <div class="flex items-center justify-between" style="padding:0.5rem 0;">
-          <div style="display:flex;align-items:center;gap:0.5rem;flex:1;">
-            <button id="network-toggle" class="flex items-center" style="gap:0.5rem;background:none;border:none;">
-              ${networkLogo(net, 34)}
-              <span style="color:#d1d5db;">|</span>
-              ${Icon(showNetworkPicker ? "chevron-up" : "chevron-down", { size: 16, class: "" })}
-            </button>
-            <input id="phone-input" type="tel" inputmode="numeric" pattern="[0-9]*" value="${phoneNumber}" placeholder="Phone number"
-              style="flex:1;border:none;outline:none;font-size:1.0625rem;font-weight:700;color:#111827;background:transparent;font-family:inherit;" />
+        <div style="position:relative;background:#fff;border-radius:16px;margin-top:-12px;padding:18px 14px 16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;height:24px;padding:0 2px;">
+            <h3 style="font-size:17px;font-weight:600;margin:0;color:#4b5563;">Data Plans</h3>
+            ${gridIcons(primaryColor)}
           </div>
-          <button id="contacts-btn" style="width:2.25rem;height:2.25rem;border-radius:9999px;background:${primaryColor};display:flex;align-items:center;justify-content:center;border:none;color:white;">
-            ${Icon("user", { size: 16 })}
-          </button>
-        </div>
-
-        ${
-          showNetworkPicker
-            ? `<div style="position:absolute;left:1rem;right:1rem;top:100%;background:#f3f4f6;border-radius:0.75rem;padding:0.5rem;box-shadow:0 8px 24px -4px rgb(0 0 0 / 0.15);z-index:10;">
-            ${window.NETWORKS.map((n) => {
-              const isSelected = n.id === selectedNetwork;
-              return `
-              <button data-select-network="${n.id}" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:0.75rem;background:none;border:none;text-align:left;">
-                <div class="flex items-center" style="gap:0.75rem;">
-                  ${networkLogo(n, 30)}
-                  <span style="font-size:0.9375rem;font-weight:600;color:#111827;">${n.name}</span>
-                </div>
-                ${isSelected ? `<span style="width:1.375rem;height:1.375rem;border-radius:9999px;background:${primaryColor};display:flex;align-items:center;justify-content:center;color:white;">${Icon("check", { size: 13 })}</span>` : `<span style="width:1.375rem;height:1.375rem;border-radius:9999px;border:1.5px solid #d1d5db;"></span>`}
-              </button>`;
+          <div class="ts-tabs" style="display:flex;gap:20px;margin:6px 0 0;overflow-x:auto;padding:0 2px;">
+            ${durationTabs.map((t) => {
+              const on = activeTab === t.id;
+              return `<button data-tab="${t.id}" style="background:none;border:none;padding:8px 0 0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;font-size:${on ? 17 : 15}px;font-weight:${on ? 800 : 500};color:${on ? primaryColor : "#9ca3af"};line-height:20px;">${on ? t.name.toUpperCase() : t.name}<span style="display:block;width:20px;height:3px;border-radius:2px;margin-top:9px;background:${on ? primaryColor : "transparent"};"></span></button>`;
             }).join("")}
-          </div>`
-            : ""
-        }
-        ${renderRecentNumbersDropdown({ show: showNumberHistory && !showNetworkPicker, phoneNumber })}
-      </div>
-
-      <div style="height:0.5rem;background:#f9fafb;"></div>
-
-      <div style="margin:0 1rem;background:linear-gradient(135deg,#0f2027,#1a2f38);border-radius:1rem;padding:1.125rem;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;">
-        <div>
-          <p style="color:#4ade80;font-weight:800;font-size:1.0625rem;margin:0;line-height:1.25;">Calls Shouldn't<br/>Wait For Payday</p>
-          <p style="color:white;font-size:0.75rem;margin:0.5rem 0 0;opacity:0.85;">Recharge Airtime &amp; Get<br/>Up To 6% Cashback</p>
-        </div>
-        <div style="color:#4ade80;opacity:0.7;">${Icon("phone", { size: 40 })}</div>
-      </div>
-
-      <div style="margin:1rem 1rem 0;background:white;border-radius:1rem;padding:0.875rem 1rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 2px rgb(0 0 0 / 0.04);">
-        <div class="flex items-center" style="gap:0.625rem;">
-          <span style="color:${primaryColor};">${Icon("banknote", { size: 24 })}</span>
-          <span style="font-weight:700;font-size:0.9375rem;">Cashback</span>
-          <span style="background:${primaryColor}17;color:${primaryColor};font-size:0.75rem;font-weight:700;padding:2px 10px;border-radius:9999px;">₦${formatMoney(totalCashback.toFixed(2))}</span>
-        </div>
-        <button id="cashback-more" style="background:none;border:none;color:#9ca3af;font-size:0.8125rem;display:flex;align-items:center;">More ${Icon("chevron-right", { size: 14 })}</button>
-      </div>
-      ${
-        totalCashback > 0
-          ? `<div style="margin:0.5rem 1rem 0;background:white;border-radius:0.75rem;padding:0.75rem 1rem;box-shadow:0 1px 2px rgb(0 0 0 / 0.04);">
-          <label class="flex items-center" style="gap:0.5rem;font-size:0.875rem;color:#4b5563;">
-            <input type="checkbox" id="use-cashback" ${useCashbackForPayment ? "checked" : ""} style="width:1rem;height:1rem;" />
-            Use cashback for this purchase
-          </label>
-        </div>`
-          : ""
-      }
-
-      <div style="margin:1rem 1rem 0;background:linear-gradient(135deg,#0aab63,#0e8a52);border-radius:0.875rem;padding:0.875rem 1rem;display:flex;align-items:center;justify-content:space-between;">
-        <span style="color:white;font-size:0.8125rem;font-weight:600;">Top-up your data anytime, anywhere</span>
-      </div>
-      <div style="margin:0.5rem 1rem 0;background:#1B1464;border-radius:0.75rem;padding:0.625rem 1rem;text-align:center;">
-        <span style="color:#4ade80;font-weight:800;font-size:1.0625rem;letter-spacing:0.02em;">Simply Dial *955*4* mobile no#</span>
-      </div>
-
-      <div style="margin:1.25rem 1rem 0;display:flex;align-items:center;justify-content:space-between;">
-        <h3 style="font-size:1.0625rem;font-weight:800;margin:0;color:#111827;">Data Plans</h3>
-      </div>
-
-      <div style="margin:0.75rem 1rem 0;display:flex;gap:1.25rem;border-bottom:1px solid #f3f4f6;overflow-x:auto;">
-        ${durationTabs
-          .map(
-            (t) => `
-          <button data-tab="${t.id}" style="background:none;border:none;padding:0.375rem 0.125rem 0.625rem;white-space:nowrap;font-size:0.9375rem;font-weight:700;color:${activeTab === t.id ? primaryColor : "#9ca3af"};border-bottom:2px solid ${activeTab === t.id ? primaryColor : "transparent"};">${t.name}</button>`
-          )
-          .join("")}
-      </div>
-
-      <div style="margin:0.875rem 1rem 0;">
-        <div class="grid" style="grid-template-columns:1fr 1fr 1fr;gap:0.625rem;">
-          ${availablePlans
-            .map((p) => {
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;">
+            ${availablePlans.map((p) => {
               const isSelected = selectedPlan === p.id;
-              const originalPrice = Math.round(p.price / 0.97);
-              const cashbackAmt = (p.price * 0.035).toFixed(1);
+              const m = String(p.size).match(/^([\d.]+)(.*)$/);
+              const num = m ? m[1] : p.size;
+              const unit = m ? m[2] : "";
+              const cb = (p.cashback != null ? p.cashback : p.price * 0.02).toFixed(2);
               return `
-            <button data-plan="${p.id}" style="position:relative;text-align:left;padding:0.75rem 0.625rem;border-radius:0.875rem;background:${isSelected ? primaryColor + "12" : "#f5f6f8"};border:${isSelected ? `1.5px solid ${primaryColor}` : "1.5px solid transparent"};">
-              <span style="position:absolute;top:0.5rem;right:0.5rem;background:#fee2e2;color:#dc2626;font-size:0.5625rem;font-weight:800;padding:1px 5px;border-radius:3px;">%</span>
-              <div style="font-weight:800;font-size:1.0625rem;color:#111827;">${p.size}</div>
-              <div style="font-size:0.75rem;color:#6b7280;margin:1px 0 6px;">${p.validity}</div>
-              <div style="font-size:0.9375rem;font-weight:700;color:#111827;">₦${p.price.toLocaleString()}</div>
-              <div style="font-size:0.75rem;color:#9ca3af;text-decoration:line-through;">₦${originalPrice.toLocaleString()}.00</div>
-              <div style="font-size:0.75rem;color:#16a34a;font-weight:600;margin-top:2px;">₦${formatMoney(cashbackAmt)} Cashback</div>
-              ${p.description ? `<div style="margin-top:6px;background:#fef3c7;color:#92400e;font-size:0.625rem;font-weight:600;padding:2px 6px;border-radius:4px;display:inline-block;">${p.description}</div>` : ""}
+            <button data-plan="${p.id}" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:131px;padding:8px 4px ${p.description ? "28px" : "8px"};border-radius:8px;overflow:hidden;background:${isSelected ? primaryColor + "14" : "#f5f6f8"};border:1.5px solid ${isSelected ? primaryColor : "transparent"};text-align:center;">
+              <div style="font-size:22px;font-weight:700;color:#111;line-height:26px;">${num}<span style="font-size:13px;font-weight:700;">${unit}</span></div>
+              <div style="font-size:14px;color:#666;line-height:20px;margin-top:4px;">${p.validity}</div>
+              <div style="font-size:14px;color:#555;font-weight:500;line-height:20px;margin-top:4px;">₦${p.price.toLocaleString()}</div>
+              <div style="font-size:12px;color:#16a34a;font-weight:600;line-height:18px;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">₦${cb} Cashback</div>
+              ${p.description ? `<div style="position:absolute;left:0;right:0;bottom:0;height:20px;background:#fdf3d8;color:#f5a623;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;overflow:hidden;">${p.description}<span style="width:12px;height:12px;border-radius:50%;background:#f5a623;color:#fff;font-size:9px;font-weight:800;line-height:12px;flex-shrink:0;">i</span></div>` : ""}
             </button>`;
-            })
-            .join("")}
+            }).join("")}
+          </div>
+          ${availablePlans.length === 0 ? `<p style="text-align:center;color:#9ca3af;font-size:0.875rem;padding:2rem 0;">No plans in this category yet.</p>` : ""}
+          ${selectedPlan ? `<div style="margin-top:18px;"><button id="buy-btn" style="width:100%;color:white;padding:0.875rem;border-radius:9999px;font-weight:700;border:none;background:${primaryColor};font-size:0.9375rem;">Buy ${chosenPlan.size} for ₦${chosenPlan.price.toLocaleString()}</button></div>` : ""}
         </div>
-        ${availablePlans.length === 0 ? `<p style="text-align:center;color:#9ca3af;font-size:0.875rem;padding:2rem 0;">No plans in this category yet.</p>` : ""}
-      </div>
-
-      ${
-        selectedPlan
-          ? `<div style="margin:1.25rem 1rem 0;">
-          <button id="buy-btn" style="width:100%;color:white;padding:0.875rem;border-radius:9999px;font-weight:700;border:none;background:${primaryColor};font-size:0.9375rem;">Buy ${chosenPlan.size} for ₦${chosenPlan.price.toLocaleString()}</button>
-        </div>`
-          : ""
-      }
-
-      <div style="margin:1.5rem 1rem 0;">
-        <h3 style="font-size:0.9375rem;font-weight:700;margin:0 0 0.5rem;color:#111827;">Mobile Data Service</h3>
-        <div style="background:white;border-radius:0.875rem;padding:0.875rem 1rem;box-shadow:0 1px 2px rgb(0 0 0 / 0.04);">
-          <span style="font-size:0.875rem;color:#4b5563;">USSD enquiry, auto-renewal, and more coming soon.</span>
+        <div style="background:#fff;border-radius:16px;margin-top:12px;padding:18px 16px;">
+          <h3 style="font-size:17px;font-weight:700;margin:0 0 10px;color:#111;">Mobile Data Service</h3>
+          <span style="font-size:14px;color:#6b7280;">USSD enquiry, auto-renewal, and more coming soon.</span>
         </div>
       </div>
     </div>`;
 
     bindPageHeader(container, "/dashboard");
+    top.bind();
 
-    const phoneInput = container.querySelector("#phone-input");
-    if (phoneInput) {
-      phoneInput.addEventListener("change", () => {
-        phoneNumber = phoneInput.value || phoneNumber;
-      });
-      phoneInput.addEventListener("focus", () => {
-        showNetworkPicker = false;
-        showNumberHistory = true;
-        render();
-      });
-    }
-    bindRecentNumbersDropdown(container, {
-      onPick: (number) => {
-        phoneNumber = number;
-        showNumberHistory = false;
-        render();
-      },
-      onRerender: render,
-    });
-    container.addEventListener("click", (e) => {
-      if (showNumberHistory && !e.target.closest(".recent-numbers-dropdown") && !e.target.closest("#phone-input")) {
-        showNumberHistory = false;
-        render();
-      }
-    });
-
-    if (stopAdTimer) stopAdTimer();
-    stopAdTimer = startAdBannerTimer(() => {
-      adIndex = (adIndex + 1) % window.AD_BANNERS.length;
-      const banner = container.querySelector("#ad-banner");
-      if (banner) banner.outerHTML = renderAdBanner(adIndex);
-    });
-
-    const networkToggle = container.querySelector("#network-toggle");
-    if (networkToggle) {
-      networkToggle.addEventListener("click", () => {
-        showNetworkPicker = !showNetworkPicker;
-        showNumberHistory = false;
-        render();
-      });
-    }
-    container.querySelectorAll("[data-select-network]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedNetwork = btn.dataset.selectNetwork;
-        showNetworkPicker = false;
-        selectedPlan = "";
-        render();
-      });
-    });
     container.querySelectorAll("[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeTab = btn.dataset.tab;
-        selectedPlan = "";
-        render();
-      });
+      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; selectedPlan = ""; render(); });
     });
     container.querySelectorAll("[data-plan]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedPlan = selectedPlan === btn.dataset.plan ? "" : btn.dataset.plan;
-        render();
-      });
+      btn.addEventListener("click", () => { selectedPlan = selectedPlan === btn.dataset.plan ? "" : btn.dataset.plan; render(); });
     });
-    const cashbackCheckbox = container.querySelector("#use-cashback");
-    if (cashbackCheckbox) {
-      cashbackCheckbox.addEventListener("change", () => {
-        useCashbackForPayment = cashbackCheckbox.checked;
-      });
-    }
     const historyBtn = container.querySelector("#history-btn");
     if (historyBtn) historyBtn.addEventListener("click", () => navigate("/transaction-history"));
     const buyBtn = container.querySelector("#buy-btn");
